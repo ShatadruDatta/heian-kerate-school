@@ -1,0 +1,31 @@
+import { describe, expect, it } from "vitest";
+import { ageOn, dateLabel, dayLabel, longDateLabel, longDayLabel, monthLabel, shortMonthLabel, timestampLabel, todayIST } from "./dates";
+
+describe("date labels", () => {
+  it("writes September as Sep, not Sept", () => {
+    expect(dayLabel("2026-09-15")).toBe("Tue 15 Sep");
+    expect(dateLabel("2026-09-01")).toBe("1 Sep 2026");
+    expect(shortMonthLabel("2026-09")).toBe("Sep 2026");
+  });
+
+  it("formats long forms", () => {
+    expect(longDayLabel("2026-12-17")).toBe("Thursday 17 December");
+    expect(longDateLabel("2027-02-14")).toBe("14 February 2027");
+    expect(monthLabel("2026-12")).toBe("December 2026");
+  });
+
+  it("shows timestamps in IST on a 24-hour clock", () => {
+    expect(timestampLabel("2026-09-17T12:42:00Z")).toBe("17 Sep 2026, 18:12");
+    expect(timestampLabel(null)).toBe("—");
+  });
+
+  it("rolls the date over at IST midnight", () => {
+    expect(todayIST(new Date("2026-12-17T18:29:00Z"))).toBe("2026-12-17");
+    expect(todayIST(new Date("2026-12-17T18:31:00Z"))).toBe("2026-12-18");
+  });
+
+  it("counts age in whole years", () => {
+    expect(ageOn("2014-12-18", "2026-12-17")).toBe(11);
+    expect(ageOn("2014-12-18", "2026-12-18")).toBe(12);
+  });
+});
