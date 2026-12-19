@@ -4,7 +4,7 @@ Web application for HEIAN Karate School: public site, admissions, fees, training
 Scope, phases and open client decisions are in [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
 
 **Status: Phase 1A built, plus a clickable design of every Phase 1 screen.** The public site, admissions, the
-family portal, the Centre Manager area and the Super Admin area are all designed and filled with fictional data.
+Student portal, the Centre Manager area and the Super Admin area are all designed and filled with fictional data.
 See [What is real and what is sample](#what-is-real-and-what-is-sample) before relying on any screen.
 
 ## Stack
@@ -55,12 +55,12 @@ Demo sign-ins:
 | Centre Manager, Dum Dum | `/staff/login` | `s.sen@heian.example` |
 | Centre Manager, Lake Town | `/staff/login` | `a.roy@heian.example` |
 | Centre Manager, Salt Lake | `/staff/login` | `m.das@heian.example` |
-| Sutapa Mitra (Nayan, born 12 Jun 2015; Tara, born 3 Sep 2019) | `/login` | `9000000001` |
-| Anindita Roy (Maya, born 20 Feb 2014) | `/login` | `9000000002` |
-| Debashis Sen (Aarush, born 8 Nov 2016) | `/login` | `9000000003` |
+| Sutapa Mitra (Nayan and Tara) | `/login` | `9000000001` |
+| Anindita Roy (Maya) | `/login` | `9000000002` |
+| Debashis Sen (Aarush) | `/login` | `9000000003` |
 
 Staff accounts use the password in `DEMO_STAFF_PASSWORD`. Family numbers are Supabase test numbers: the code is
-always `123456` and no SMS is sent. After the code, choose the child and confirm their date of birth.
+always `123456` and no SMS is sent. After the code, choose the child.
 
 ## What is real and what is sample
 

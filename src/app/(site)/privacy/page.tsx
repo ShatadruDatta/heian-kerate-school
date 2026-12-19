@@ -21,7 +21,7 @@ export default function PrivacyPage() {
       <h2>Who can see it</h2>
       <p>Your family sees only your own children’s records. Centre Managers see the students at their own centres. The school office sees all records. Every change to a record is logged.</p>
       <h2>Photographs</h2>
-      <p>We publish photographs of a student on the website only if their family opted in at admission. You can withdraw consent at any time from the parent portal.</p>
+      <p>We publish photographs of a student on the website only if their family opted in at admission. You can withdraw consent at any time from the Student portal.</p>
       <h2>How long we keep it</h2>
       <p>While the student trains with us, and afterwards for as long as the law requires for financial records. You can ask for a copy of your data or for corrections at any time.</p>
       <h2>Contact</h2>

@@ -24,7 +24,7 @@ async function Receipt({ params }: { params: PageProps<"/portal/payments/[receip
   return (
     <>
       <PageHead
-        eyebrow="Family portal"
+        eyebrow="Student portal"
         title="Receipt"
         back={{ href: "/portal/payments", label: "Payment history" }}
         actions={<PrintButton />}

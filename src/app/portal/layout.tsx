@@ -7,7 +7,7 @@ import { Identity } from "@/components/shell/identity";
 import { getFamily } from "@/lib/data/portal";
 
 export const metadata: Metadata = {
-  title: { template: "%s | HEIAN family portal", default: "Family portal | HEIAN Karate School" },
+  title: { template: "%s | HEIAN Student portal", default: "Student portal | HEIAN Karate School" },
   robots: { index: false, follow: false },
 };
 
@@ -37,7 +37,7 @@ const TABS: TabItem[] = [
 
 async function FamilyIdentity() {
   const { displayName } = await getFamily();
-  return <Identity name={displayName} role="Family portal" to="family" />;
+  return <Identity name={displayName} role="Student portal" to="family" />;
 }
 
 /** Which child the portal is showing, with a way to switch when there's more than one. */
@@ -62,7 +62,7 @@ async function ChildSwitcher() {
 export default function PortalLayout({ children }: LayoutProps<"/portal">) {
   return (
     <AppShell signOutTo="family"
-      area="Family portal"
+      area="Student portal"
       home="/portal"
       groups={NAV}
       tabs={TABS}

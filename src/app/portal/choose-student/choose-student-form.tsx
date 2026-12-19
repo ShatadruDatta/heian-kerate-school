@@ -2,10 +2,8 @@
 
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
-import { describedBy, Field } from "@/components/form/field";
 import { useJsonSubmit } from "@/components/form/use-json-submit";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 
 type Choice = { id: string; name: string; code: string | null; detail: string };
@@ -13,24 +11,18 @@ type Choice = { id: string; name: string; code: string | null; detail: string };
 export function ChooseStudentForm({ students, activeId }: { students: Choice[]; activeId: string | null }) {
   const router = useRouter();
   const [selected, setSelected] = useState(activeId ?? students[0]?.id);
-  const { submit, pending, error, fieldErrors } = useJsonSubmit();
+  const { submit, pending, error } = useJsonSubmit();
   const choice = students.find((s) => s.id === selected);
   const firstName = choice?.name.split(" ")[0] ?? "your child";
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
-    const result = await submit("/api/portal/student", "POST", {
-      studentId: selected,
-      dateOfBirth: String(form.get("dateOfBirth") ?? ""),
-    });
+    const result = await submit("/api/portal/student", "POST", { studentId: selected });
     if (result.ok) {
       router.push("/portal");
       router.refresh();
     }
   }
-
-  const dobError = fieldErrors.dateOfBirth ?? (error && !fieldErrors.dateOfBirth ? [error] : undefined);
 
   return (
     <form onSubmit={onSubmit} className="grid gap-5">
@@ -61,25 +53,16 @@ export function ChooseStudentForm({ students, activeId }: { students: Choice[]; 
           ))}
         </div>
       </fieldset>
-      <section className="rounded-xl border border-washi bg-ivory p-4 sm:p-[22px]">
-        <h2 className="type-display text-2xl">Confirm {firstName}’s date of birth</h2>
-        <p className="mt-1 text-sm text-warm">A second check, so only family can open a child’s records.</p>
-        <div className="mt-4 grid gap-4 sm:max-w-sm">
-          <Field id="dateOfBirth" label="Date of birth" error={dobError}>
-            <Input
-              id="dateOfBirth"
-              name="dateOfBirth"
-              type="date"
-              required
-              aria-invalid={dobError ? true : undefined}
-              aria-describedby={describedBy("dateOfBirth", undefined, dobError)}
-            />
-          </Field>
-        </div>
-        <Button type="submit" disabled={pending || !selected} className="mt-5">
-          {pending ? "Checking…" : `Continue with ${firstName}`}
+      {error ? (
+        <p role="alert" className="text-sm font-semibold text-vermilion">
+          {error}
+        </p>
+      ) : null}
+      <div>
+        <Button type="submit" disabled={pending || !selected}>
+          {pending ? "Opening…" : `Continue with ${firstName}`}
         </Button>
-      </section>
+      </div>
     </form>
   );
 }

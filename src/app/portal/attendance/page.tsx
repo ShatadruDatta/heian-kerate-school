@@ -23,7 +23,7 @@ async function Attendance() {
   if (!entries.length) {
     return (
       <>
-        <PageHead eyebrow="Family portal" title="Attendance history" sub={student.name} />
+        <PageHead eyebrow="Student portal" title="Attendance history" sub={student.name} />
         <Section>
           <EmptyState title="No registers yet">
             Attendance appears here once the Centre Manager saves the register after {student.name.split(" ")[0]}’s first class.
@@ -43,7 +43,7 @@ async function Attendance() {
   return (
     <>
       <PageHead
-        eyebrow="Family portal"
+        eyebrow="Student portal"
         title="Attendance history"
         sub={`${student.name} · from the registers saved by the Centre Manager`}
       />

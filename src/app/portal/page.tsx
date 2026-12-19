@@ -30,7 +30,7 @@ async function Dashboard() {
 
   return (
     <>
-      <PageHead eyebrow="Family portal" title="Dashboard" sub={`${student.name} · ${student.code ?? "ID pending"}`} />
+      <PageHead eyebrow="Student portal" title="Dashboard" sub={`${student.name} · ${student.code ?? "ID pending"}`} />
 
       {ledger.frozen ? (
         <Alert variant="destructive" className="mb-5">

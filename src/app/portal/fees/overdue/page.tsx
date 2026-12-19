@@ -21,7 +21,7 @@ async function Overdue() {
   if (!overdue.length) {
     return (
       <>
-        <PageHead eyebrow="Family portal" title="Overdue fees" back={back} />
+        <PageHead eyebrow="Student portal" title="Overdue fees" back={back} />
         <Section>
           <EmptyState title="Nothing overdue">{student.name}’s account is up to date.</EmptyState>
         </Section>
@@ -33,7 +33,7 @@ async function Overdue() {
 
   return (
     <>
-      <PageHead eyebrow="Family portal" title="Overdue fees" sub={`${student.name} · ${student.code}`} back={back} sample />
+      <PageHead eyebrow="Student portal" title="Overdue fees" sub={`${student.name} · ${student.code}`} back={back} sample />
       <Alert variant={ledger.frozen ? "destructive" : "warning"} className="mb-5">
         <AlertDescription>
           {ledger.frozen

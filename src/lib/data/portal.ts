@@ -9,7 +9,7 @@ import type { StudentRef } from "@/lib/demo/core";
 import { createClient } from "@/lib/supabase/server";
 
 /**
- * Reads for the family portal. Row-level security limits every query to the signed-in person's
+ * Reads for the Student portal. Row-level security limits every query to the signed-in person's
  * own children (guardian) or themselves (adult student).
  */
 

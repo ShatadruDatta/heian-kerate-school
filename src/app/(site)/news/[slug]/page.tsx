@@ -37,7 +37,7 @@ async function StoryDetail({ params }: { params: PageProps<"/news/[slug]">["para
       </Prose>
       {story.category === "Examinations" ? (
         <ButtonLink href="/login?next=/portal/events" className="mt-6">
-          Register in the parent portal
+          Register in the Student portal
         </ButtonLink>
       ) : null}
     </>

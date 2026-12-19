@@ -77,7 +77,7 @@ export async function requireManager(): Promise<Viewer> {
   return viewer;
 }
 
-/** For the family portal. */
+/** For the Student portal. */
 export async function requireFamily(): Promise<Viewer> {
   const viewer = await getViewer();
   if (!viewer) redirect("/login");

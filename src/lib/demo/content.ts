@@ -18,10 +18,10 @@ export const STORIES: Story[] = [
     title: "Winter grading schedule",
     category: "Examinations",
     published: "2026-12-16",
-    excerpt: "Kyu grading for all centres on Sunday 27 December at Salt Lake. Recommended students can register in the parent portal.",
+    excerpt: "Kyu grading for all centres on Sunday 27 December at Salt Lake. Recommended students can register in the Student portal.",
     body: [
       "Our winter grading takes place on Sunday 27 December at the Salt Lake indoor court. White to orange belts grade from 08:30; green belts and above from 10:45.",
-      "Centre Managers have recommended students who are ready. If your child is recommended, you'll see the grading under Events in the parent portal, where you can register and pay the ₹600 fee before 22 December.",
+      "Centre Managers have recommended students who are ready. If your child is recommended, you'll see the grading under Events in the Student portal, where you can register and pay the ₹600 fee before 22 December.",
     ],
     state: "Published",
   },
@@ -107,7 +107,7 @@ export const FAMILY_NOTICES: Notice[] = [
     channel: "Email",
     date: "2026-12-10",
     from: "Accounts",
-    body: "December training fees are due by 15 December. Pay online in the parent portal or at your centre.",
+    body: "December training fees are due by 15 December. Pay online in the Student portal or at your centre.",
   },
   {
     id: "N-0377",
@@ -115,7 +115,7 @@ export const FAMILY_NOTICES: Notice[] = [
     channel: "WhatsApp",
     date: "2026-11-10",
     from: "Accounts",
-    body: "Thank you. Your November receipt is ready to download in the parent portal.",
+    body: "Thank you. Your November receipt is ready to download in the Student portal.",
   },
 ];
 

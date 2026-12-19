@@ -13,24 +13,21 @@ const SECTIONS: { title: string; href: string; rows: [string, string][] }[] = [
   {
     title: "Student",
     href: "/admissions/student",
-    rows: [["studentName", "Name"], ["dob", "Date of birth"], ["gender", "Gender"], ["bloodGroup", "Blood group"], ["school", "School"], ["photo", "Photo"]],
+    rows: [["studentName", "Name"], ["dob", "Date of birth"], ["gender", "Gender"], ["bloodGroup", "Blood group"], ["photo", "Photo"], ["idDocument", "Birth certificate or Aadhaar"]],
   },
   {
     title: "Guardian",
     href: "/admissions/guardian",
-    rows: [["guardianName", "Name"], ["relationship", "Relationship"], ["mobile", "Mobile"], ["email", "Email"], ["address", "Address"], ["pincode", "PIN code"], ["guardian2Name", "Second guardian"]],
+    rows: [["guardianName", "Name"], ["relationship", "Relationship"], ["mobile", "WhatsApp mobile"], ["email", "Email"], ["address", "Address"], ["pincode", "PIN code"], ["emergencyName", "Emergency contact"], ["emergencyPhone", "Emergency mobile"]],
   },
   {
     title: "Medical and documents",
     href: "/admissions/medical",
-    rows: [["conditions", "Conditions"], ["allergies", "Allergies"], ["emergencyName", "Emergency contact"], ["emergencyPhone", "Emergency mobile"], ["idDocument", "ID document"]],
+    rows: [["conditions", "Conditions"], ["allergies", "Allergies"], ["otherDocument", "Medical certificate"]],
   },
-  { title: "Declarations", href: "/admissions/declarations", rows: [["rules", "Dojo rules"], ["fitness", "Fit to train"], ["consent", "Guardian consent"], ["photos", "Photo publishing"]] },
 ];
 
 function show(key: string, value: string | undefined) {
-  if (["rules", "fitness", "consent", "terms"].includes(key)) return value ? "Agreed" : "Not yet";
-  if (key === "photos") return value ? "Opted in" : "Not opted in";
   if (key === "mobile" || key === "emergencyPhone") return value ? `+91 ${value}` : "—";
   return value || "—";
 }
@@ -90,7 +87,7 @@ export function AdmissionReview({ fee }: { fee: string }) {
       ) : null}
       <div className="flex flex-wrap items-center gap-3">
         <Button type="button" size="lg" disabled={missing || paying} onClick={pay}>
-          {paying ? "Opening Razorpay…" : `Pay ${fee} and submit`}
+          {paying ? "Opening Razorpay…" : `Proceed to pay ${fee}`}
         </Button>
         <Link href="/admissions/declarations" className="text-sm font-bold text-warm hover:text-ink">
           Back

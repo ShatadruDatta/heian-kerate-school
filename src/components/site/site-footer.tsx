@@ -76,10 +76,10 @@ export function SiteFooter() {
           </p>
           <nav aria-label="Sign in" className="flex gap-5 text-sm font-bold">
             <Link href="/login" className="text-ivory hover:underline">
-              Parent portal
+              Student portal
             </Link>
             <Link href="/staff/login" className="text-ivory hover:underline">
-              Staff sign in
+              Admin portal
             </Link>
           </nav>
         </div>

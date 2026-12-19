@@ -27,7 +27,7 @@ export default function NewEventPage() {
             { kind: "text", name: "eligibility", label: "Who can enter", placeholder: "From yellow belt, ages 10–13" },
             { kind: "textarea", name: "summary", label: "Summary for the website", rows: 3, required: true },
             { kind: "file", name: "poster", label: "Poster or photo", accept: "image/jpeg,image/png" },
-            { kind: "checkbox", name: "publish", label: "Publish on the website and in the parent portal now" },
+            { kind: "checkbox", name: "publish", label: "Publish on the website and in the Student portal now" },
           ]}
           success={{ title: "Event saved", body: "Sample data: nothing was stored.", links: [back] }}
         />

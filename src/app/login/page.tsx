@@ -4,12 +4,12 @@ import { TextLink } from "@/components/dojo/actions";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { PhoneOtpForm } from "./phone-otp-form";
 
-export const metadata: Metadata = { title: "Family sign in" };
+export const metadata: Metadata = { title: "Student portal sign in" };
 
 export default function FamilyLoginPage() {
   return (
     <AuthShell
-      title="Family sign in"
+      title="Student portal sign in"
       intro="Fees, receipts, belt progress and attendance for your children."
       cardTitle="Find your account"
       footer={

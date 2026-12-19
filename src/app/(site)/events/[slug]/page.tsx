@@ -36,7 +36,7 @@ async function EventDetail({ params }: { params: PageProps<"/events/[slug]">["pa
         <p className="max-w-[52ch]">{event.summary}</p>
         <div className="flex flex-wrap gap-2.5">
           {open ? (
-            <ButtonLink href={`/login?next=/portal/events/${event.slug}/register`}>Register in the parent portal</ButtonLink>
+            <ButtonLink href={`/login?next=/portal/events/${event.slug}/register`}>Register in the Student portal</ButtonLink>
           ) : null}
           <ButtonLink href="/contact" variant="outline">
             Ask a question

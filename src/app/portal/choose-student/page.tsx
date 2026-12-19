@@ -38,7 +38,7 @@ async function Choices() {
 export default function ChooseStudentPage() {
   return (
     <>
-      <PageHead eyebrow="Family portal" title="Choose student" sub="Select the child whose records you want to see." />
+      <PageHead eyebrow="Student portal" title="Choose student" sub="Select the child whose records you want to see." />
       <Suspense fallback={<PageSkeleton tiles={2} rows={2} />}>
         <Choices />
       </Suspense>

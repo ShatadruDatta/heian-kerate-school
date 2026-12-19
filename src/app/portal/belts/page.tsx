@@ -28,7 +28,7 @@ async function Belts() {
 
   return (
     <>
-      <PageHead eyebrow="Family portal" title="Belt progression" sub={`${student.name} · ${student.code}`} sample />
+      <PageHead eyebrow="Student portal" title="Belt progression" sub={`${student.name} · ${student.code}`} sample />
 
       <div className="grid gap-5 lg:grid-cols-[1fr_1.2fr]">
         <Section title="Current grade">

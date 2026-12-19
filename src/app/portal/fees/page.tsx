@@ -27,7 +27,7 @@ async function Fees() {
   return (
     <>
       <PageHead
-        eyebrow="Family portal"
+        eyebrow="Student portal"
         title="Fees and payments"
         sub={`${student.name} · ${student.enrolment?.batch.name ?? "No batch"} · ${formatINR(ledger.monthlyFee)} a month`}
         sample

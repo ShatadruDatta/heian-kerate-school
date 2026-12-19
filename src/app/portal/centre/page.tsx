@@ -18,7 +18,7 @@ async function CentreAndBatch() {
   if (!enrolment) {
     return (
       <>
-        <PageHead eyebrow="Family portal" title="Centre and batch" sub={student.name} />
+        <PageHead eyebrow="Student portal" title="Centre and batch" sub={student.name} />
         <Section>
           <EmptyState title="Not enrolled in a batch">
             {student.name} isn’t in a batch at the moment. The office can help: see Help and support.
@@ -32,7 +32,7 @@ async function CentreAndBatch() {
 
   return (
     <>
-      <PageHead eyebrow="Family portal" title="Centre and batch" sub={`${centre.name} · ${batch.name}`} />
+      <PageHead eyebrow="Student portal" title="Centre and batch" sub={`${centre.name} · ${batch.name}`} />
       <div className="grid gap-5 lg:grid-cols-2">
         <Section title={`${centre.name} centre`}>
           <Facts

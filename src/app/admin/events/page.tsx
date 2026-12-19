@@ -18,7 +18,7 @@ export default function EventsPage() {
       <PageHead
         eyebrow="Super Admin"
         title="Events"
-        sub="Gradings, tournaments, camps and seminars. Published events appear on the website and in the parent portal."
+        sub="Gradings, tournaments, camps and seminars. Published events appear on the website and in the Student portal."
         actions={<ButtonLink href="/admin/events/new">New event</ButtonLink>}
         sample
       />

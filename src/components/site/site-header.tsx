@@ -60,10 +60,10 @@ function SiteHeaderView({ pathname }: { pathname: string }) {
         </nav>
         <div className="ml-auto hidden items-center gap-2 lg:flex">
           <Link href="/staff/login" className="rounded-md px-3 py-2 text-sm font-semibold text-warm hover:text-ink">
-            Staff
+            Admin portal
           </Link>
           <Link href="/login" className={buttonVariants({ variant: "outline" })}>
-            Parent portal
+            Student portal
           </Link>
         </div>
 
@@ -105,10 +105,10 @@ function SiteHeaderView({ pathname }: { pathname: string }) {
             </nav>
             <div className="mt-8 grid gap-2.5">
               <Link href="/login" onClick={() => setOpen(false)} className={cn(buttonVariants(), "w-full")}>
-                Parent portal
+                Student portal
               </Link>
               <Link href="/staff/login" onClick={() => setOpen(false)} className={cn(buttonVariants({ variant: "outline" }), "w-full")}>
-                Staff sign in
+                Admin portal
               </Link>
             </div>
           </SheetContent>

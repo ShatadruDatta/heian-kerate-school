@@ -38,7 +38,7 @@ async function SavedRegister({ params, searchParams }: Pick<Props, "params" | "s
       {query.saved ? (
         <Alert variant="success" className="mb-5" role="status">
           <AlertDescription>
-            Register saved. Families see the attendance in the parent portal straight away.
+            Register saved. Families see the attendance in the Student portal straight away.
           </AlertDescription>
         </Alert>
       ) : null}

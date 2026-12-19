@@ -24,7 +24,7 @@ async function Register({ params }: { params: PageProps<"/portal/events/[slug]/r
   if (event.closesOn < today || event.date < today) {
     return (
       <>
-        <PageHead eyebrow="Family portal" title={event.title} back={back} />
+        <PageHead eyebrow="Student portal" title={event.title} back={back} />
         <Section>
           <EmptyState title="Entries are closed">Entries closed on {dateLabel(event.closesOn)}.</EmptyState>
         </Section>
@@ -71,7 +71,7 @@ async function Register({ params }: { params: PageProps<"/portal/events/[slug]/r
 
   return (
     <>
-      <PageHead eyebrow="Family portal" title={`Register for ${event.title.toLowerCase()}`} back={back} sample />
+      <PageHead eyebrow="Student portal" title={`Register for ${event.title.toLowerCase()}`} back={back} sample />
       <div className="grid gap-5 lg:grid-cols-[1.5fr_1fr]">
         <Section title="Entry details">
           <DemoForm

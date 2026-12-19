@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 import { BottomTabs, MobileMenu, SideNav, type NavGroup, type TabItem } from "./app-nav";
 
 /**
- * Signed-in frame shared by the family portal, the Centre Manager area and the Super Admin area:
+ * Signed-in frame shared by the Student portal, the Centre Manager area and the Super Admin area:
  * ivory header, dark sidebar on desktop, a menu sheet on phones. The frame is static; `identity`
  * (who is signed in) streams in behind a Suspense boundary.
  */

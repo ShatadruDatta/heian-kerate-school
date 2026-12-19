@@ -10,7 +10,7 @@ export const metadata: Metadata = { title: "Compose notice" };
 const TEMPLATES: Record<string, { subject: string; body: string; audience: string }> = {
   overdue: {
     subject: "Training fee overdue",
-    body: "Dear parent, the training fee for {student} is overdue. Please pay {amount} in the parent portal or at your centre. Thank you, HEIAN Karate School.",
+    body: "Dear parent, the training fee for {student} is overdue. Please pay {amount} in the Student portal or at your centre. Thank you, HEIAN Karate School.",
     audience: "overdue",
   },
 };

@@ -88,7 +88,7 @@ async function Review({ params }: { params: PageProps<"/admin/admissions/[id]">[
                   { value: "reject", label: "Reject: refund the fee in full" },
                 ],
               },
-              { kind: "textarea", name: "message", label: "Message to the family", rows: 3, hint: "Sent by SMS and shown in the parent portal." },
+              { kind: "textarea", name: "message", label: "Message to the family", rows: 3, hint: "Sent by SMS and shown in the Student portal." },
             ]}
             success={{
               title: "Decision saved",

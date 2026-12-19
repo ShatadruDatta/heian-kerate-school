@@ -32,7 +32,7 @@ async function Events() {
 
   return (
     <>
-      <PageHead eyebrow="Family portal" title="My events" sub={`Gradings, tournaments and seminars for ${first}`} sample />
+      <PageHead eyebrow="Student portal" title="My events" sub={`Gradings, tournaments and seminars for ${first}`} sample />
 
       {entered.length ? (
         <Section title={`${first} is registered for`} className="mb-5">

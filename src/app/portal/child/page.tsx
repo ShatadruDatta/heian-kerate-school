@@ -18,7 +18,7 @@ async function MyChild() {
 
   return (
     <>
-      <PageHead eyebrow="Family portal" title="My child" sub={`${student.name} · ${student.code ?? "ID pending"}`} />
+      <PageHead eyebrow="Student portal" title="My child" sub={`${student.name} · ${student.code ?? "ID pending"}`} />
       <div className="grid gap-5 xl:grid-cols-[1.4fr_1fr]">
         <Section title="Student profile">
           <Facts

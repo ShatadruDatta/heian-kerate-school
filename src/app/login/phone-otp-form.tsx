@@ -164,7 +164,7 @@ export function PhoneOtpForm() {
         {pending ? "Sending code…" : "Continue"}
       </Button>
       <p className="text-sm text-warm">
-        After the code, you’ll choose your child and confirm their date of birth.
+        After the code, you’ll choose your child.
       </p>
       {process.env.NEXT_PUBLIC_DEMO_MODE === "true" ? (
         <p className="rounded-md border border-dashed border-ochre/60 bg-ochre-wash/50 p-3 text-sm text-ochre">

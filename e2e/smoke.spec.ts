@@ -5,8 +5,8 @@ test("home page links to both sign-in pages", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: "HEIAN Karate School" })).toBeVisible();
   // The footer's sign-in links show on every screen size; on phones the header's are in the menu.
   const signIn = page.getByRole("navigation", { name: "Sign in" });
-  await expect(signIn.getByRole("link", { name: "Parent portal" })).toHaveAttribute("href", "/login");
-  await expect(signIn.getByRole("link", { name: "Staff sign in" })).toHaveAttribute("href", "/staff/login");
+  await expect(signIn.getByRole("link", { name: "Student portal" })).toHaveAttribute("href", "/login");
+  await expect(signIn.getByRole("link", { name: "Admin portal" })).toHaveAttribute("href", "/staff/login");
 });
 
 test("public pages list the centres and open admissions", async ({ page }) => {
@@ -24,7 +24,7 @@ test("unknown addresses show the school's not-found page", async ({ page }) => {
 
 test("parent sign-in asks for a mobile number and rejects a short one", async ({ page }) => {
   await page.goto("/login");
-  await expect(page).toHaveTitle(/Family sign in/);
+  await expect(page).toHaveTitle(/Student portal sign in/);
   await page.getByLabel("Registered mobile").fill("12345");
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByText("Enter the 10-digit mobile number registered with the school.")).toBeVisible();
@@ -58,7 +58,7 @@ test("signed-out visitors are sent from the Centre Manager pages to staff sign-i
   await expect(page).toHaveURL(/\/staff\/login\?next=%2Fmanager$/);
 });
 
-test("signed-out visitors are sent from the family portal to parent sign-in", async ({ page }) => {
+test("signed-out visitors are sent from the Student portal to parent sign-in", async ({ page }) => {
   await page.goto("/portal");
   await expect(page).toHaveURL(/\/login\?next=%2Fportal$/);
 });

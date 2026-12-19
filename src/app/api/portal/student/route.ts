@@ -7,13 +7,12 @@ import { createClient } from "@/lib/supabase/server";
 
 const schema = z.object({
   studentId: z.uuid("Choose a child."),
-  dateOfBirth: z.iso.date("Enter the date of birth as day, month and year."),
 });
 
 /**
- * POST /api/portal/student: choose which child the portal shows. The date of birth is a second
- * check on top of the OTP sign-in (client rule L1); row-level security already limits the lookup
- * to the family's own children. Supabase Auth rate-limits the sign-ins this depends on.
+ * POST /api/portal/student: choose which child the portal shows. The OTP sign-in is the only
+ * check (client rule L1, decided 19 Dec 2026: no date-of-birth step). Row-level security limits
+ * the lookup to the signed-in family's own children, so another child's ID finds nothing.
  */
 export async function POST(request: Request) {
   const crossSite = rejectCrossSite(request);
@@ -21,7 +20,7 @@ export async function POST(request: Request) {
 
   const viewer = await getViewer();
   if (!viewer) return jsonError(401, "Your session has ended. Sign in again.");
-  if (!isFamily(viewer)) return jsonError(403, "The family portal is for parents and students.");
+  if (!isFamily(viewer)) return jsonError(403, "The Student portal is for parents and students.");
 
   const body = await readJson(request, schema);
   if (!body.ok) return body.response;
@@ -29,15 +28,11 @@ export async function POST(request: Request) {
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("students")
-    .select("id, date_of_birth")
+    .select("id")
     .eq("id", body.data.studentId)
     .maybeSingle();
   if (error) return jsonError(500, "Something went wrong on our side. Try again in a minute.");
-  if (!data || data.date_of_birth !== body.data.dateOfBirth) {
-    return jsonError(422, "That date of birth doesn’t match our records.", {
-      dateOfBirth: ["That date of birth doesn’t match our records."],
-    });
-  }
+  if (!data) return jsonError(404, "That student isn’t linked to your mobile number. Choose one of the children shown.");
 
   (await cookies()).set(STUDENT_COOKIE, data.id, {
     httpOnly: true,

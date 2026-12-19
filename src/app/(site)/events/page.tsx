@@ -21,7 +21,7 @@ export default async function EventsPage() {
   const past = pastEvents(today);
   return (
     <SiteContainer>
-      <PageHead eyebrow="Events" title="Events and tournaments" sub="Students register through the parent portal. Entries close about a week before each event." />
+      <PageHead eyebrow="Events" title="Events and tournaments" sub="Students register through the Student portal. Entries close about a week before each event." />
       <ul className="grid gap-4">
         {upcoming.map((event) => (
           <li key={event.slug}>

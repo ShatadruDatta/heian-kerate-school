@@ -24,7 +24,7 @@ async function EditStudent({ params }: { params: PageProps<"/admin/students/[id]
             { kind: "text", name: "name", label: "Full name", required: true, defaultValue: s.full_name },
             { kind: "date", name: "dob", label: "Date of birth", required: true, defaultValue: s.date_of_birth },
             { kind: "select", name: "gender", label: "Gender", options: ["female", "male", "other"].map((v) => ({ value: v, label: v[0].toUpperCase() + v.slice(1) })), defaultValue: s.gender ?? undefined },
-            { kind: "select", name: "blood", label: "Blood group", options: ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-", "unknown"], defaultValue: s.blood_group ?? undefined },
+            { kind: "select", name: "blood", label: "Blood group", required: true, options: ["A+", "A-", "B+", "B-", "AB+", "AB-", "O+", "O-"].map((v) => ({ value: v, label: v })).concat({ value: "unknown", label: "Not known" }), defaultValue: s.blood_group ?? undefined },
             { kind: "textarea", name: "address", label: "Address", rows: 2, defaultValue: [s.address_line, s.city, s.pincode].filter(Boolean).join(", ") },
             {
               kind: "select",

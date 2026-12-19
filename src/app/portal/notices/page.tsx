@@ -12,7 +12,7 @@ export default function NoticesPage() {
   return (
     <>
       <PageHead
-        eyebrow="Family portal"
+        eyebrow="Student portal"
         title="Notices"
         sub={unread ? `${unread} unread · Messages from the school by portal, email, WhatsApp and SMS` : "Messages from the school"}
         sample

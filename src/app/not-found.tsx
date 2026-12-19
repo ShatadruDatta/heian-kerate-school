@@ -17,10 +17,10 @@ export default function NotFound() {
         <div className="mt-2 flex flex-wrap gap-2.5">
           <ButtonLink href="/">School website</ButtonLink>
           <ButtonLink href="/portal" variant="outline">
-            Parent portal
+            Student portal
           </ButtonLink>
           <Link href="/staff/login" className="inline-flex h-11 items-center px-3 font-semibold text-warm hover:text-ink">
-            Staff sign in
+            Admin portal
           </Link>
         </div>
       </main>

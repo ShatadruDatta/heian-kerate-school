@@ -17,6 +17,9 @@ export type DemoField =
       placeholder?: string;
       inputMode?: "numeric" | "decimal" | "tel" | "email";
       prefix?: string;
+      /** Browser-checked format; `title` is the message shown when it doesn't match. */
+      pattern?: string;
+      title?: string;
     })
   | (Base & { kind: "select"; options: Option[]; defaultValue?: string; placeholder?: string })
   | (Base & { kind: "textarea"; defaultValue?: string; placeholder?: string; rows?: number })
@@ -101,6 +104,8 @@ function FieldControl({ field, id, stored }: { field: Exclude<DemoField, { kind:
             inputMode={field.inputMode}
             defaultValue={stored ?? field.defaultValue}
             placeholder={field.placeholder}
+            pattern={field.pattern}
+            title={field.title}
             aria-describedby={hintId}
             className={cn(control, "h-11", field.prefix && "rounded-l-none")}
           />
@@ -257,7 +262,7 @@ export function DemoForm({
             <div key={field.name} className={cn("grid content-start gap-1.5", span && "sm:col-span-2")}>
               <label htmlFor={id} className="text-[13px] font-bold">
                 {field.label}
-                {!field.required && field.kind !== "file" ? <span className="font-normal text-warm"> (optional)</span> : null}
+                {!field.required ? <span className="font-normal text-warm"> (optional)</span> : null}
               </label>
               <FieldControl key={stored[field.name] ?? "initial"} field={field} id={id} stored={stored[field.name]} />
               {field.hint ? (

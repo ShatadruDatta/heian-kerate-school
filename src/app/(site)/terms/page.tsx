@@ -1,13 +1,13 @@
 import type { Metadata } from "next";
 import { PolicyPage } from "@/components/site/policy-page";
 
-export const metadata: Metadata = { title: "Terms of use", description: "Terms for using the HEIAN Karate School website and parent portal." };
+export const metadata: Metadata = { title: "Terms of use", description: "Terms for using the HEIAN Karate School website and Student portal." };
 
 export default function TermsPage() {
   return (
     <PolicyPage title="Terms of use" updated="18 December 2026">
       <h2>The website and portal</h2>
-      <p>This website and the parent portal are run by HEIAN Karate School for its students and their families. By signing in you agree to these terms.</p>
+      <p>This website and the Student portal are run by HEIAN Karate School for its students and their families. By signing in you agree to these terms.</p>
       <h2>Your account</h2>
       <ul>
         <li>Sign in with the mobile number registered with the school. Don’t share one-time codes with anyone.</li>

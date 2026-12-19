@@ -45,7 +45,7 @@ export default function DeclarationsStep() {
             kind: "checkbox",
             name: "photos",
             label: "The school may publish photographs of the student",
-            hint: "Optional. On the website gallery and news only. You can change this later in the parent portal.",
+            hint: "Optional. On the website gallery and news only. You can change this later in the Student portal.",
           },
         ]}
       />

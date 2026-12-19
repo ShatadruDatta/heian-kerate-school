@@ -20,7 +20,7 @@ const PILLARS = [
 
 const PROMISES = [
   { title: "Small batches", body: "At most 30 students a class, so instructors know every child by name." },
-  { title: "Progress you can see", body: "Attendance, belt gradings and fees are all in the parent portal, updated after every class." },
+  { title: "Progress you can see", body: "Attendance, belt gradings and fees are all in the Student portal, updated after every class." },
   { title: "Safety first", body: "Medical details are on file for every student, and instructors hold first-aid certificates." },
 ];
 

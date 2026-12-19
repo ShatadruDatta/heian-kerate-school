@@ -31,7 +31,7 @@ async function Contacts() {
 export default function HelpPage() {
   return (
     <>
-      <PageHead eyebrow="Family portal" title="Help and support" sub="Answers to common questions, and how to reach the school" />
+      <PageHead eyebrow="Student portal" title="Help and support" sub="Answers to common questions, and how to reach the school" />
       <div className="grid gap-5 lg:grid-cols-[1.4fr_1fr]">
         <Section title="Common questions">
           <div className="divide-y divide-washi">

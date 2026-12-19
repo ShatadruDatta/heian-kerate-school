@@ -21,7 +21,7 @@ async function Payments() {
   return (
     <>
       <PageHead
-        eyebrow="Family portal"
+        eyebrow="Student portal"
         title="Payment history"
         sub={several ? `All payments for ${students.map((s) => s.name.split(" ")[0]).join(" and ")}` : undefined}
         sample

@@ -35,7 +35,7 @@ export function GradingSheet({ rows, eventTitle }: { rows: GradingRow[]; eventTi
         <CheckCircle2 className="size-8 text-pine" aria-hidden />
         <h3 className="type-display text-2xl">Results sent for approval</h3>
         <p className="max-w-prose text-warm">
-          The Super Admin approves {eventTitle.toLowerCase()} results before certificates and new belts appear in the parent portal.
+          The Super Admin approves {eventTitle.toLowerCase()} results before certificates and new belts appear in the Student portal.
           Sample data: nothing was stored.
         </p>
         <Button variant="outline" onClick={() => setSaved(false)}>

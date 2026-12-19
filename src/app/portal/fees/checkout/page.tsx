@@ -21,7 +21,7 @@ async function Checkout() {
   if (ledger.outstanding === 0) {
     return (
       <>
-        <PageHead eyebrow="Family portal" title="Pay fees" back={back} />
+        <PageHead eyebrow="Student portal" title="Pay fees" back={back} />
         <Section>
           <EmptyState title="Nothing to pay" action={<ButtonLink href="/portal/payments" variant="outline">Payment history</ButtonLink>}>
             Every invoice for {student.name} is paid. The next invoice is issued on the 1st.
@@ -34,7 +34,7 @@ async function Checkout() {
   if (ledger.frozen) {
     return (
       <>
-        <PageHead eyebrow="Family portal" title="Pay fees" back={back} />
+        <PageHead eyebrow="Student portal" title="Pay fees" back={back} />
         <Alert variant="destructive">
           <AlertDescription>
             Online payment is paused because three months are unpaid. Please pay {formatINR(ledger.outstanding)} at the office
@@ -52,7 +52,7 @@ async function Checkout() {
 
   return (
     <>
-      <PageHead eyebrow="Family portal" title="Pay fees" sub={`${student.name} · ${student.code}`} back={back} sample />
+      <PageHead eyebrow="Student portal" title="Pay fees" sub={`${student.name} · ${student.code}`} back={back} sample />
       <div className="grid gap-5 lg:grid-cols-[1fr_1.1fr]">
         <Section title="You’re paying for">
           <SummaryRows

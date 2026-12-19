@@ -4,13 +4,13 @@ import { TextLink } from "@/components/dojo/actions";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { StaffLoginForm } from "./staff-login-form";
 
-export const metadata: Metadata = { title: "Staff sign in" };
+export const metadata: Metadata = { title: "Admin portal sign in" };
 
 export default function StaffLoginPage() {
   return (
     <AuthShell
-      eyebrow="Staff access"
-      title="Staff sign in"
+      eyebrow="Admin portal"
+      title="Admin portal sign in"
       intro="For the Super Admin and Centre Managers."
       cardTitle="Sign in with your email"
       footer={
