@@ -10,7 +10,7 @@ Items marked **ASSUMPTION** are working defaults that nobody has confirmed yet. 
 
 ## 1. Summary
 
-- **What we're building:** one Next.js web application with three areas: the public website, the parent/student portal and the administration portal (Super Admin and Centre Managers). It runs on Supabase (Postgres, Auth, Storage, Cron), uses Razorpay for payments, Resend for email, the Meta WhatsApp Cloud API for messages and Twilio for login OTPs. It's hosted on Vercel in the Mumbai region.
+- **What we're building:** one Next.js web application: the public website and three sign-in portals, the Student portal (parents and students), the Attendance portal (Centre Managers) and the Admin portal (Super Admin). It runs on Supabase (Postgres, Auth, Storage, Cron), uses Razorpay for payments, Resend for email, the Meta WhatsApp Cloud API for messages and Twilio for login OTPs. It's hosted on Vercel in the Mumbai region.
 - **Timeline:** Phase 1 (launch scope) takes about **14 weeks**, including UAT and launch, followed by 2 weeks of hypercare. Phase 2 takes about **6 weeks** after launch.
   - The SRS estimate of 10–12 weeks leaves out three things this plan adds: data migration, a billing simulation and dry run, and WhatsApp in launch scope.
   - To make room, belt examinations and online event registration move to Phase 2.
@@ -59,7 +59,7 @@ Items marked **ASSUMPTION** are working defaults that nobody has confirmed yet. 
 
 | Area | Decision | Source |
 |---|---|---|
-| Application | One Next.js (App Router) + TypeScript app with Tailwind CSS and shadcn/ui. Three route groups: public site, portal (parents/students) and admin (Super Admin, Centre Managers). The attendance register is designed mobile-first. | Tech-Stack.docx |
+| Application | One Next.js (App Router) + TypeScript app with Tailwind CSS and shadcn/ui. Route groups: public site, Student portal (`/portal`), Attendance portal (`/manager`, Centre Managers) and Admin portal (`/admin`, Super Admin), each with its own sign-in page. The attendance register is designed mobile-first. | Tech-Stack.docx |
 | API | Next.js Route Handlers on Node.js, with Zod validation on every input. Modules in one deployment: admissions, students, centres & batches, attendance, belts, events, billing, payments, notifications, content, reports. | Tech-Stack.docx |
 | Database access | Supabase Postgres. Versioned SQL migrations (Supabase CLI) in git, generated TypeScript types, supabase-js. No ORM. | Decided 17 Dec |
 | Authorization | Row-level security (RLS) on every table, built on helper functions: is the user the Super Admin, do they manage this centre, are they a guardian of this student. Route handlers re-check the same rules. Finance tables accept no direct client writes: money changes go through Postgres functions that the server calls. | Tech-Stack.docx |
@@ -102,6 +102,7 @@ Confirm and pin the current stable versions of Next.js, `@supabase/ssr`, `supaba
   - Razorpay checkout, with pending/failed/retry handling.
   - Super Admin approval queue, then student ID, receipt, email and WhatsApp.
 - **Parent/student portal:** dashboard, profile, centre and batch, fees (dues, penalties, checkout, frozen state), payment history and receipts, belt (current and history), events (past and upcoming), attendance history, notifications, help and logout. A switcher for families with several children.
+- **Attendance portal (Centre Managers):** its own sign-in page. It opens on the batches scheduled at the manager's centre that day; the manager picks a batch, marks each enrolled student Present or Absent and saves the register. Each record holds the student, centre, batch, session date, time and status. Also: saved registers, assigned students and the batch schedule.
 - **Billing and payments:**
   - Fee structures with effective dates.
   - The monthly invoice run, penalties, freeze/unfreeze, waivers, discounts and scholarships.
@@ -111,7 +112,7 @@ Confirm and pin the current stable versions of Next.js, `@supabase/ssr`, `supaba
   - Dashboard: centre comparison, belt-wise counts, new joiners, collections, outstanding fees, frozen accounts, online/offline split.
   - Students: admissions; search and filter, edit, verify documents, transfer, suspend/reactivate, export.
   - School setup: centres, Centre Managers, batches.
-  - Training: attendance (mobile register and cross-centre review), basic belt management (configurable sequence, record promotions with history), basic events (create, publish, record participants and results).
+  - Training: attendance review and corrections across all centres (the register itself is in the Attendance portal), basic belt management (configurable sequence, record promotions with history), basic events (create, publish, record participants and results).
   - Communication and content: notifications and announcements, website content.
   - Administration: core reports, users and roles, settings, audit log.
 - **Notifications:** email, WhatsApp and in-app for the SRS §8 triggers.

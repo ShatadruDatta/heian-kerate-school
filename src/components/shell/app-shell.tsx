@@ -1,11 +1,11 @@
 import { Suspense, type ReactNode } from "react";
 import { Logo } from "@/components/dojo/logo";
-import { SignOutButton } from "@/components/sign-out-button";
+import { SignOutButton, type SignOutTo } from "@/components/sign-out-button";
 import { cn } from "@/lib/utils";
 import { BottomTabs, MobileMenu, SideNav, type NavGroup, type TabItem } from "./app-nav";
 
 /**
- * Signed-in frame shared by the Student portal, the Centre Manager area and the Super Admin area:
+ * Signed-in frame shared by the Student portal, the Attendance portal and the Admin portal:
  * ivory header, dark sidebar on desktop, a menu sheet on phones. The frame is static; `identity`
  * (who is signed in) streams in behind a Suspense boundary.
  */
@@ -24,7 +24,7 @@ export function AppShell({
   groups: NavGroup[];
   identity: ReactNode;
   /** Where signing out from the phone menu leads. */
-  signOutTo: "staff" | "family";
+  signOutTo: SignOutTo;
   headerSlot?: ReactNode;
   tabs?: TabItem[];
   children: ReactNode;

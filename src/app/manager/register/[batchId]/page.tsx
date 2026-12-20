@@ -28,7 +28,7 @@ async function Register({ params, searchParams }: Pick<Props, "params" | "search
   return (
     <>
       <PageHead
-        eyebrow="Centre Manager"
+        eyebrow="Attendance portal"
         title="Mark attendance"
         sub={`${batch.centre.name} · ${dayLabel(date)} · ${formatTimeRange(slot.start, slot.end)}`}
         back={{ href: "/manager", label: "Training day" }}

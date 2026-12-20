@@ -59,8 +59,20 @@ function SiteHeaderView({ pathname }: { pathname: string }) {
           </ul>
         </nav>
         <div className="ml-auto hidden items-center gap-2 lg:flex">
-          <Link href="/staff/login" className="rounded-md px-3 py-2 text-sm font-semibold text-warm hover:text-ink">
+          {/* The staff portals appear once they fit beside the main links without wrapping: the
+              Attendance portal from 1140px (tablets in landscape), the Admin portal from 1280px. The
+              footer links all three on every page, and the menu does below 1024px. */}
+          <Link
+            href="/staff/login"
+            className="hidden rounded-md px-3 py-2 text-sm font-semibold whitespace-nowrap text-warm hover:text-ink xl:block"
+          >
             Admin portal
+          </Link>
+          <Link
+            href="/attendance/login"
+            className="hidden rounded-md px-3 py-2 text-sm font-semibold whitespace-nowrap text-warm hover:text-ink min-[1140px]:block"
+          >
+            Attendance portal
           </Link>
           <Link href="/login" className={buttonVariants({ variant: "outline" })}>
             Student portal
@@ -106,6 +118,9 @@ function SiteHeaderView({ pathname }: { pathname: string }) {
             <div className="mt-8 grid gap-2.5">
               <Link href="/login" onClick={() => setOpen(false)} className={cn(buttonVariants(), "w-full")}>
                 Student portal
+              </Link>
+              <Link href="/attendance/login" onClick={() => setOpen(false)} className={cn(buttonVariants({ variant: "outline" }), "w-full")}>
+                Attendance portal
               </Link>
               <Link href="/staff/login" onClick={() => setOpen(false)} className={cn(buttonVariants({ variant: "outline" }), "w-full")}>
                 Admin portal

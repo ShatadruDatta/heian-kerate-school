@@ -66,7 +66,7 @@ async function TrainingDay() {
   return (
     <>
       <PageHead
-        eyebrow="Centre Manager"
+        eyebrow="Attendance portal"
         title="Training day"
         sub={`${centres.map((c) => c.name).join(" and ") || "No centre assigned"} · ${longDayLabel(today)}`}
       />

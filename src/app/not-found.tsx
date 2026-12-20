@@ -19,6 +19,9 @@ export default function NotFound() {
           <ButtonLink href="/portal" variant="outline">
             Student portal
           </ButtonLink>
+          <Link href="/attendance/login" className="inline-flex h-11 items-center px-3 font-semibold text-warm hover:text-ink">
+            Attendance portal
+          </Link>
           <Link href="/staff/login" className="inline-flex h-11 items-center px-3 font-semibold text-warm hover:text-ink">
             Admin portal
           </Link>

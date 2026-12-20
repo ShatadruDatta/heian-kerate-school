@@ -13,9 +13,14 @@ export default function FamilyLoginPage() {
       intro="Fees, receipts, belt progress and attendance for your children."
       cardTitle="Find your account"
       footer={
-        <>
-          Instructor or office staff? <TextLink href="/staff/login">Sign in with email</TextLink>
-        </>
+        <div className="grid gap-1.5">
+          <p>
+            Centre Manager taking attendance? <TextLink href="/attendance/login">Go to the Attendance portal</TextLink>
+          </p>
+          <p>
+            Super Admin? <TextLink href="/staff/login">Go to the Admin portal</TextLink>
+          </p>
+        </div>
       }
     >
       <Suspense>

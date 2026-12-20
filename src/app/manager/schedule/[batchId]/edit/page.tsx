@@ -20,7 +20,7 @@ async function EditBatch({ params }: { params: PageProps<"/manager/schedule/[bat
 export default function EditBatchPage({ params }: PageProps<"/manager/schedule/[batchId]/edit">) {
   return (
     <>
-      <PageHead eyebrow="Centre Manager" title="Edit batch" back={{ href: "/manager/schedule", label: "Batch schedule" }} />
+      <PageHead eyebrow="Attendance portal" title="Edit batch" back={{ href: "/manager/schedule", label: "Batch schedule" }} />
       <Suspense fallback={<PageSkeleton tiles={0} rows={6} />}>
         <EditBatch params={params} />
       </Suspense>

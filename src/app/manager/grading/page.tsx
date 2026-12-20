@@ -66,7 +66,7 @@ export default function GradingPage() {
   return (
     <>
       <PageHead
-        eyebrow="Centre Manager"
+        eyebrow="Attendance portal"
         title="Record grading"
         sub="Enter each student’s result on the day. The Super Admin approves results before belts change."
         sample

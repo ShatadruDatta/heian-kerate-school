@@ -1,11 +1,12 @@
 import { expect, test } from "@playwright/test";
 
-test("home page links to both sign-in pages", async ({ page }) => {
+test("home page links to all three sign-in pages", async ({ page }) => {
   await page.goto("/");
   await expect(page.getByRole("heading", { level: 1, name: "HEIAN Karate School" })).toBeVisible();
   // The footer's sign-in links show on every screen size; on phones the header's are in the menu.
   const signIn = page.getByRole("navigation", { name: "Sign in" });
   await expect(signIn.getByRole("link", { name: "Student portal" })).toHaveAttribute("href", "/login");
+  await expect(signIn.getByRole("link", { name: "Attendance portal" })).toHaveAttribute("href", "/attendance/login");
   await expect(signIn.getByRole("link", { name: "Admin portal" })).toHaveAttribute("href", "/staff/login");
 });
 
@@ -40,6 +41,17 @@ test("staff sign-in has email, password and a reset link", async ({ page }) => {
   );
 });
 
+test("Attendance portal sign-in is for Centre Managers and its reset link leads back to it", async ({ page }) => {
+  await page.goto("/attendance/login");
+  await expect(page).toHaveTitle(/Attendance portal sign in/);
+  await expect(page.getByRole("heading", { level: 1, name: "Attendance portal sign in" })).toBeVisible();
+  await expect(page.getByLabel("Email")).toBeVisible();
+  await expect(page.getByLabel("Password")).toBeVisible();
+  await page.getByRole("link", { name: "Forgot your password?" }).click();
+  await expect(page).toHaveURL(/\/staff\/forgot-password\?from=attendance$/);
+  await expect(page.getByRole("link", { name: "Back to sign in" })).toHaveAttribute("href", "/attendance/login");
+});
+
 test("set-password checks the rules before calling the server", async ({ page }) => {
   await page.goto("/staff/set-password");
   await page.getByLabel("New password").fill("short");
@@ -48,14 +60,14 @@ test("set-password checks the rules before calling the server", async ({ page })
   await expect(page.getByText("Use at least 12 characters.")).toBeVisible();
 });
 
-test("signed-out visitors are sent from the staff portal to staff sign-in", async ({ page }) => {
+test("signed-out visitors are sent from the Admin portal to its sign-in", async ({ page }) => {
   await page.goto("/admin/batches");
   await expect(page).toHaveURL(/\/staff\/login\?next=%2Fadmin%2Fbatches$/);
 });
 
-test("signed-out visitors are sent from the Centre Manager pages to staff sign-in", async ({ page }) => {
-  await page.goto("/manager");
-  await expect(page).toHaveURL(/\/staff\/login\?next=%2Fmanager$/);
+test("signed-out visitors are sent from the Centre Manager pages to Attendance portal sign-in", async ({ page }) => {
+  await page.goto("/manager/registers");
+  await expect(page).toHaveURL(/\/attendance\/login\?next=%2Fmanager%2Fregisters$/);
 });
 
 test("signed-out visitors are sent from the Student portal to parent sign-in", async ({ page }) => {

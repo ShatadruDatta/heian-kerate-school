@@ -64,7 +64,7 @@ async function Registers({ searchParams }: { searchParams: PageProps<"/manager/r
 export default function RegistersPage({ searchParams }: PageProps<"/manager/registers">) {
   return (
     <>
-      <PageHead eyebrow="Centre Manager" title="Saved registers" sub="The last four weeks at your centres." />
+      <PageHead eyebrow="Attendance portal" title="Saved registers" sub="The last four weeks at your centres." />
       <Suspense fallback={<PageSkeleton tiles={0} rows={8} />}>
         <Registers searchParams={searchParams} />
       </Suspense>

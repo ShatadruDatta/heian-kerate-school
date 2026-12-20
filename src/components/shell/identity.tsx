@@ -1,7 +1,7 @@
-import { SignOutButton } from "@/components/sign-out-button";
+import { SignOutButton, type SignOutTo } from "@/components/sign-out-button";
 
 /** Name, role and sign-out. Shown in the header on desktop and at the foot of the phone menu. */
-export function Identity({ name, role, to }: { name: string; role: string; to: "staff" | "family" }) {
+export function Identity({ name, role, to }: { name: string; role: string; to: SignOutTo }) {
   return (
     <div className="flex items-center gap-4 text-sm">
       <div className="min-w-0 text-right max-lg:text-left">

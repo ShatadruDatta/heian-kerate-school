@@ -74,9 +74,12 @@ export function SiteFooter() {
           <p className="text-xs text-washi/80">
             © 2026 HEIAN Karate School. Demo build: names, numbers and photographs are placeholders.
           </p>
-          <nav aria-label="Sign in" className="flex gap-5 text-sm font-bold">
+          <nav aria-label="Sign in" className="flex flex-wrap gap-x-5 gap-y-2 text-sm font-bold">
             <Link href="/login" className="text-ivory hover:underline">
               Student portal
+            </Link>
+            <Link href="/attendance/login" className="text-ivory hover:underline">
+              Attendance portal
             </Link>
             <Link href="/staff/login" className="text-ivory hover:underline">
               Admin portal

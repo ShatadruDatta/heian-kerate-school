@@ -3,7 +3,10 @@
 import { useState } from "react";
 import { cn } from "@/lib/utils";
 
-export function SignOutButton({ to, className }: { to: "staff" | "family"; className?: string }) {
+/** Which sign-in page to return to: the Admin portal, the Attendance portal or the Student portal. */
+export type SignOutTo = "staff" | "attendance" | "family";
+
+export function SignOutButton({ to, className }: { to: SignOutTo; className?: string }) {
   const [pending, setPending] = useState(false);
 
   async function signOut() {

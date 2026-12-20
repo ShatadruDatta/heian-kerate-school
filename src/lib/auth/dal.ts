@@ -55,24 +55,24 @@ export const isCentreManager = (viewer: Viewer) => viewer.roles.includes("centre
 export const isStaff = (viewer: Viewer) => isSuperAdmin(viewer) || isCentreManager(viewer);
 export const isFamily = (viewer: Viewer) => viewer.roles.includes("guardian") || viewer.roles.includes("student");
 
-/** For admin pages: staff only. */
-export async function requireStaff(): Promise<Viewer> {
+/** Staff only. Anyone else goes to `signIn`: the sign-in page of the portal they were opening. */
+export async function requireStaff(signIn = "/staff/login"): Promise<Viewer> {
   const viewer = await getViewer();
-  if (!viewer) redirect("/staff/login");
-  if (!isStaff(viewer)) redirect("/staff/login?error=not_staff");
+  if (!viewer) redirect(signIn);
+  if (!isStaff(viewer)) redirect(`${signIn}?error=not_staff`);
   return viewer;
 }
 
-/** For the Super Admin area. Centre Managers have their own area at /manager. */
+/** For the Admin portal (/admin). Centre Managers are sent to the Attendance portal (/manager). */
 export async function requireSuperAdmin(): Promise<Viewer> {
   const viewer = await requireStaff();
   if (!isSuperAdmin(viewer)) redirect("/manager");
   return viewer;
 }
 
-/** For the Centre Manager area. The Super Admin works from /admin instead. */
+/** For the Attendance portal (/manager). The Super Admin works from the Admin portal (/admin) instead. */
 export async function requireManager(): Promise<Viewer> {
-  const viewer = await requireStaff();
+  const viewer = await requireStaff("/attendance/login");
   if (!isCentreManager(viewer)) redirect("/admin");
   return viewer;
 }

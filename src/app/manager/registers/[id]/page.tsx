@@ -23,7 +23,7 @@ async function SavedRegister({ params, searchParams }: Pick<Props, "params" | "s
   return (
     <>
       <PageHead
-        eyebrow="Centre Manager"
+        eyebrow="Attendance portal"
         title="Saved register"
         sub={`${batch.name} · ${batch.centre.name} · ${dayLabel(session.session_date)}`}
         back={{ href: "/manager/registers", label: "Saved registers" }}

@@ -5,7 +5,7 @@ import { Identity } from "@/components/shell/identity";
 import { requireManager } from "@/lib/auth/dal";
 
 export const metadata: Metadata = {
-  title: { template: "%s | HEIAN Centre Manager", default: "Centre Manager | HEIAN Karate School" },
+  title: { template: "%s | HEIAN Attendance portal", default: "Attendance portal | HEIAN Karate School" },
   robots: { index: false, follow: false },
 };
 
@@ -30,12 +30,12 @@ const TABS: TabItem[] = [
 
 async function ManagerIdentity() {
   const viewer = await requireManager();
-  return <Identity name={viewer.fullName || viewer.email || "Centre Manager"} role="Centre Manager" to="staff" />;
+  return <Identity name={viewer.fullName || viewer.email || "Centre Manager"} role="Centre Manager" to="attendance" />;
 }
 
 export default function ManagerLayout({ children }: LayoutProps<"/manager">) {
   return (
-    <AppShell signOutTo="staff" area="Centre Manager" home="/manager" groups={NAV} tabs={TABS} identity={<ManagerIdentity />}>
+    <AppShell signOutTo="attendance" area="Attendance portal" home="/manager" groups={NAV} tabs={TABS} identity={<ManagerIdentity />}>
       {children}
     </AppShell>
   );

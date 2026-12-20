@@ -10,8 +10,12 @@ export async function proxy(request: NextRequest) {
   const { response, hasSession } = await updateSession(request);
   const { pathname, search } = request.nextUrl;
 
-  if (!hasSession && (pathname.startsWith("/admin") || pathname.startsWith("/manager"))) {
+  if (!hasSession && pathname.startsWith("/admin")) {
     return redirectWithCookies(request, response, "/staff/login", pathname + search);
+  }
+  // The Centre Manager pages are the Attendance portal, which has its own sign-in page.
+  if (!hasSession && pathname.startsWith("/manager")) {
+    return redirectWithCookies(request, response, "/attendance/login", pathname + search);
   }
   if (!hasSession && pathname.startsWith("/portal")) {
     return redirectWithCookies(request, response, "/login", pathname + search);

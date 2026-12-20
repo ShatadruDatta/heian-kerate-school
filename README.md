@@ -4,7 +4,7 @@ Web application for HEIAN Karate School: public site, admissions, fees, training
 Scope, phases and open client decisions are in [docs/IMPLEMENTATION_PLAN.md](docs/IMPLEMENTATION_PLAN.md).
 
 **Status: Phase 1A built, plus a clickable design of every Phase 1 screen.** The public site, admissions, the
-Student portal, the Centre Manager area and the Super Admin area are all designed and filled with fictional data.
+Student portal, the Attendance portal (Centre Managers) and the Admin portal (Super Admin) are all designed and filled with fictional data.
 See [What is real and what is sample](#what-is-real-and-what-is-sample) before relying on any screen.
 
 ## Stack
@@ -47,14 +47,23 @@ batches, 99 students with guardians, and about eight weeks of attendance. It nee
 `DEMO_STAFF_PASSWORD`, `SUPABASE_SECRET_KEY` and `SUPABASE_ACCESS_TOKEN` in `.env.local`, and refuses to run
 without the first. Never run it against production.
 
+The site has three sign-in pages, linked from the header and footer:
+
+- **Student portal** (`/login`): parents and students, mobile number and one-time code. Opens on `/portal`.
+- **Attendance portal** (`/attendance/login`): Centre Managers, email and password. Opens on today's batches at
+  their centre (`/manager`), where they take the register.
+- **Admin portal** (`/staff/login`): the Super Admin, email and password. Opens on `/admin`.
+
+Signing in at the wrong staff portal still works: each area sends the other role to its own portal.
+
 Demo sign-ins:
 
 | Who | Sign in at | Account |
 | --- | --- | --- |
 | Super Admin | `/staff/login` | `admin@heian.example` |
-| Centre Manager, Dum Dum | `/staff/login` | `s.sen@heian.example` |
-| Centre Manager, Lake Town | `/staff/login` | `a.roy@heian.example` |
-| Centre Manager, Salt Lake | `/staff/login` | `m.das@heian.example` |
+| Centre Manager, Dum Dum | `/attendance/login` | `s.sen@heian.example` |
+| Centre Manager, Lake Town | `/attendance/login` | `a.roy@heian.example` |
+| Centre Manager, Salt Lake | `/attendance/login` | `m.das@heian.example` |
 | Sutapa Mitra (Nayan and Tara) | `/login` | `9000000001` |
 | Anindita Roy (Maya) | `/login` | `9000000002` |
 | Debashis Sen (Aarush) | `/login` | `9000000003` |
@@ -68,7 +77,7 @@ always `123456` and no SMS is sent. After the code, choose the child.
 
 - Sign-in for staff and families, roles, and which centres a manager can see.
 - Centres, batches and class times, Centre Managers, students and guardians.
-- Attendance: managers save registers on `/manager/register/…`; the Super Admin corrects them on
+- Attendance: managers save registers in the Attendance portal (`/manager/register/…`); the Super Admin corrects them on
   `/admin/attendance/…`. Saves go through the `save_attendance` database function. Every change is in the
   audit history.
 - The public class timetable, centre pages and instructors.

@@ -101,7 +101,7 @@ async function Students({ searchParams }: { searchParams: PageProps<"/manager/st
 export default function StudentsPage({ searchParams }: PageProps<"/manager/students">) {
   return (
     <>
-      <PageHead eyebrow="Centre Manager" title="Assigned students" sub="Students enrolled at your centres. Attendance covers the last four weeks." />
+      <PageHead eyebrow="Attendance portal" title="Assigned students" sub="Students enrolled at your centres. Attendance covers the last four weeks." />
       <Suspense fallback={<PageSkeleton tiles={3} rows={8} />}>
         <Students searchParams={searchParams} />
       </Suspense>
