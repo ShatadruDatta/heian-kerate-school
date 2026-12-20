@@ -27,7 +27,7 @@ export function AuthShell({
       <header className="flex h-16 items-center border-b border-washi bg-ivory px-4 sm:h-[82px] sm:px-[4%]">
         <Logo />
         <Link href="/" className="ml-auto text-sm font-semibold text-warm hover:text-ink">
-          <span className="hidden sm:inline">{eyebrow} · </span>Back to website
+          <span className="hidden sm:inline">{eyebrow} · </span>Back to Home
         </Link>
       </header>
       <main

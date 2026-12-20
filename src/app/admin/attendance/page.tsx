@@ -4,19 +4,35 @@ import { Suspense } from "react";
 import { PageSkeleton, Section, Stat, StatGrid } from "@/components/dojo/blocks";
 import { FilterBar, FilterSelect } from "@/components/dojo/filters";
 import { PageHead } from "@/components/dojo/page-head";
+import { Pager, pageOf } from "@/components/dojo/pager";
 import { Pill } from "@/components/dojo/pill";
 import { DataTable } from "@/components/dojo/table";
-import { listAttendance } from "@/lib/data/school";
-import { dayLabel, timestampLabel } from "@/lib/dates";
+import { centreAndBatch } from "@/lib/centre-batch-filter";
+import { getAdminScope, listAttendance, listSchoolBatches } from "@/lib/data/school";
+import { addDays, dateLabel, dayLabel, daysBetween, monthsBefore, timestampLabel } from "@/lib/dates";
 import { formatTimeRange, percent } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Attendance" };
 
+/** Each period ends today and counts back: "1m" on 21 Dec covers 22 Nov to 21 Dec. */
+const PERIODS = [
+  { value: "7d", label: "Last 7 days", days: 7, months: 0 },
+  { value: "1m", label: "Last 1 month", days: 0, months: 1 },
+  { value: "2m", label: "Last 2 months", days: 0, months: 2 },
+  { value: "3m", label: "Last 3 months", days: 0, months: 3 },
+];
+const DEFAULT_PERIOD = "1m";
+
 async function Attendance({ searchParams }: { searchParams: PageProps<"/admin/attendance">["searchParams"] }) {
   const query = await searchParams;
-  const centre = typeof query.centre === "string" ? query.centre : undefined;
-  const days = query.days === "7" ? 7 : query.days === "56" ? 56 : 28;
-  const { centres, sessions, missing } = await listAttendance({ centre, days });
+  const pick = (key: string) => (typeof query[key] === "string" ? (query[key] as string) : undefined);
+  const [{ today }, { batches }] = await Promise.all([getAdminScope(), listSchoolBatches()]);
+  const { centre, batch, batchOptions } = centreAndBatch(batches, pick("centre"), pick("batch"));
+  const period = PERIODS.find((p) => p.value === pick("period")) ?? PERIODS.find((p) => p.value === DEFAULT_PERIOD)!;
+  const from = period.months ? addDays(monthsBefore(today, period.months), 1) : addDays(today, -period.days + 1);
+  const days = daysBetween(from, today) + 1;
+  const { centres, sessions, missing } = await listAttendance({ centre, batch: batch?.id, days });
+  const paging = pageOf(query, sessions.length, 30);
   const present = sessions.reduce((n, s) => n + s.present, 0);
   const marked = sessions.reduce((n, s) => n + s.present + s.absent, 0);
 
@@ -34,21 +50,18 @@ async function Attendance({ searchParams }: { searchParams: PageProps<"/admin/at
     <>
       <FilterBar action="/admin/attendance">
         <FilterSelect name="centre" label="Centre" allLabel="All centres" value={centre} options={centres.map((c) => ({ value: c.code.toLowerCase(), label: c.name }))} />
-        <FilterSelect
-          name="days"
-          label="Period"
-          allLabel="Last 4 weeks"
-          value={days === 28 ? undefined : String(days)}
-          options={[
-            { value: "7", label: "Last 7 days" },
-            { value: "56", label: "Last 8 weeks" },
-          ]}
-        />
+        <FilterSelect name="batch" label="Batch" allLabel="All batches" value={batch?.id} options={batchOptions} />
+        <FilterSelect name="period" label="Period" value={period.value} options={PERIODS} />
       </FilterBar>
       <StatGrid>
         <Stat label="Attendance" value={percent(present, marked)} note={`${present} of ${marked} student-classes`} />
-        <Stat label="Registers saved" value={String(sessions.length)} note={`In the last ${days} days`} />
-        <Stat label="Registers missing" value={String(missing.length)} tone={missing.length ? "bad" : "good"} note="Up to 14 days back, excluding today" />
+        <Stat label="Registers saved" value={String(sessions.length)} note={`Since ${dateLabel(from)}`} />
+        <Stat
+          label="Registers missing"
+          value={String(missing.length)}
+          tone={missing.length ? "bad" : "good"}
+          note={`Last ${Math.min(days, 14)} days, excluding today`}
+        />
       </StatGrid>
 
       <div className="mt-5 grid gap-5 xl:grid-cols-2">
@@ -56,6 +69,7 @@ async function Attendance({ searchParams }: { searchParams: PageProps<"/admin/at
           <DataTable
             rows={byBatch}
             rowKey={(r) => r.batch.id}
+            empty={<p className="pb-3 text-warm">No registers saved in this period.</p>}
             columns={[
               { header: "Batch", cell: (r) => `${r.batch.centre.name} · ${r.batch.name}` },
               { header: "Registers", cell: (r) => r.registers, align: "right", hide: "sm" },
@@ -78,8 +92,9 @@ async function Attendance({ searchParams }: { searchParams: PageProps<"/admin/at
 
       <Section title="Saved registers" className="mt-5" flush>
         <DataTable
-          rows={sessions}
+          rows={sessions.slice(paging.start, paging.end)}
           rowKey={(s) => s.id}
+          empty={<p className="pb-3 text-warm">No registers saved in this period.</p>}
           columns={[
             {
               header: "Class",
@@ -95,6 +110,7 @@ async function Attendance({ searchParams }: { searchParams: PageProps<"/admin/at
             { header: "Saved", cell: (s) => timestampLabel(s.savedAt), hide: "lg" },
           ]}
         />
+        <Pager path="/admin/attendance" query={query} total={sessions.length} noun="Register" {...paging} />
       </Section>
     </>
   );

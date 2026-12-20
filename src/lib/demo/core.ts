@@ -12,6 +12,8 @@ export type StudentRef = {
   centre: string | null;
   centreCode: string | null;
   batch: string | null;
+  /** For the Batch filter: batch names repeat across centres, ids don't. */
+  batchId: string | null;
   admittedOn: string | null;
 };
 

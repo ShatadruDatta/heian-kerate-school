@@ -11,15 +11,21 @@ export function pageOf(query: Query, total: number, size: number) {
   return { page, pages, start: (page - 1) * size, end: Math.min(page * size, total) };
 }
 
-function hrefFor(path: string, query: Query, page: number) {
+/** `path` with the current filters kept, back on page 1, and `changes` applied (`undefined` removes a filter). */
+export function filterHref(path: string, query: Query, changes: Record<string, string | undefined> = {}) {
   const params = new URLSearchParams();
   for (const [key, value] of Object.entries(query)) {
     if (key !== "page" && typeof value === "string" && value !== "") params.set(key, value);
   }
-  if (page > 1) params.set("page", String(page));
+  for (const [key, value] of Object.entries(changes)) {
+    if (value === undefined) params.delete(key);
+    else params.set(key, value);
+  }
   const search = params.toString();
   return search ? `${path}?${search}` : path;
 }
+
+const hrefFor = (path: string, query: Query, page: number) => filterHref(path, query, { page: page > 1 ? String(page) : undefined });
 
 /** Previous / next links for a long list; keeps the current filters in the URL. */
 export function Pager({

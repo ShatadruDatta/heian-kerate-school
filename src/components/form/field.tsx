@@ -3,7 +3,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
 
-/** Label, control, hint and error, wired together for screen readers. */
+/**
+ * Label, control, hint and error, wired together for screen readers. `content-start` keeps the label
+ * and control at the top when a field sits in a row beside a taller one (for example one with a hint),
+ * so inputs on the same row line up instead of stretching apart.
+ */
 export function Field({
   id,
   label,
@@ -22,7 +26,7 @@ export function Field({
   children: ReactNode;
 }) {
   return (
-    <div className={cn("grid gap-1.5", className)}>
+    <div className={cn("grid content-start gap-1.5", className)}>
       <Label htmlFor={id} className="text-[13px] font-bold">
         {label}
         {optional ? <span className="font-normal text-muted-foreground"> (optional)</span> : null}

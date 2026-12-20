@@ -5,16 +5,8 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { TextField } from "@/components/form/field";
 import { Button } from "@/components/ui/button";
+import { passwordProblem } from "@/lib/password";
 import { createClient } from "@/lib/supabase/client";
-
-// Mirrors supabase/config.jsonc: at least 12 characters with lower- and upper-case letters and a digit.
-function passwordProblem(password: string): string | null {
-  if (password.length < 12) return "Use at least 12 characters.";
-  if (!/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/\d/.test(password)) {
-    return "Include an upper-case letter, a lower-case letter and a number.";
-  }
-  return null;
-}
 
 export function SetPasswordForm() {
   const router = useRouter();

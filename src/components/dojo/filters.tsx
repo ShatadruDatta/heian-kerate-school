@@ -2,7 +2,7 @@
 
 import Form from "next/form";
 import { Search } from "lucide-react";
-import type { ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /**
@@ -34,20 +34,34 @@ export function FilterSelect({
   label: string;
   value?: string;
   options: { value: string; label: string }[];
-  allLabel: string;
+  /** First option, meaning "no filter". Leave out when one of `options` is always chosen. */
+  allLabel?: string;
   /** Sent for the first option. Set it when the page's default is not "everything". */
   allValue?: string;
 }) {
+  // Controlled and re-synced when `value` changes: a link elsewhere on the page (such as a stat
+  // tile) can change the filter without remounting this form, and an uncontrolled select would
+  // keep showing the old choice. Keeping the element (not remounting it) keeps keyboard focus.
+  const [selected, setSelected] = useState(value ?? allValue);
+  const [shown, setShown] = useState(value);
+  if (shown !== value) {
+    setShown(value);
+    setSelected(value ?? allValue);
+  }
+
   return (
     <label className="relative">
       <span className="sr-only">{label}</span>
       <select
         name={name}
-        defaultValue={value ?? ""}
-        onChange={(event) => event.currentTarget.form?.requestSubmit()}
+        value={selected}
+        onChange={(event) => {
+          setSelected(event.currentTarget.value);
+          event.currentTarget.form?.requestSubmit();
+        }}
         className="h-10 appearance-none rounded-md border border-washi bg-ivory py-0 pr-8 pl-3 text-sm font-semibold text-ink hover:border-ink"
       >
-        <option value={allValue}>{allLabel}</option>
+        {allLabel ? <option value={allValue}>{allLabel}</option> : null}
         {options.map((option) => (
           <option key={option.value} value={option.value}>
             {option.label}

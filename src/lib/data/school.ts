@@ -109,6 +109,7 @@ export function toRef(s: SchoolStudent): StudentRef {
     centre: s.centre?.name ?? null,
     centreCode: s.centre?.code ?? null,
     batch: s.batch?.name ?? null,
+    batchId: s.batch?.id ?? null,
     admittedOn: s.admittedOn,
   };
 }
@@ -155,6 +156,7 @@ export async function getSchoolStudent(id: string) {
     centre: active?.centre?.name ?? null,
     centreCode: active?.centre?.code ?? null,
     batch: active?.batch?.name ?? null,
+    batchId: active?.batch?.id ?? null,
     admittedOn: s.admitted_on,
   };
   return { student: s, enrolments, active, attendance, ref, today };
@@ -173,10 +175,12 @@ export type SessionRow = {
 };
 
 /** Saved registers in a date range, plus classes that should have a register but don't. */
-export async function listAttendance(filter: { centre?: string; days: number }) {
+export async function listAttendance(filter: { centre?: string; batch?: string; days: number }) {
   const { supabase, today } = await getAdminScope();
   const { centres, batches } = await listSchoolBatches();
-  const inScope = batches.filter((b) => !filter.centre || b.centre.code.toLowerCase() === filter.centre);
+  const inScope = batches.filter(
+    (b) => (!filter.centre || b.centre.code.toLowerCase() === filter.centre) && (!filter.batch || b.id === filter.batch),
+  );
   const ids = inScope.map((b) => b.id);
   const from = addDays(today, -filter.days + 1);
   const { data, error } = ids.length

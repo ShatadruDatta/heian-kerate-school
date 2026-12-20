@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { passwordProblem } from "@/lib/password";
 import { email, optionalEmail, optionalMobile, optionalText, recordStatus, uuid } from "@/lib/validation/common";
 
 export const centreSchema = z.object({
@@ -88,6 +89,15 @@ export const updateManagerSchema = z
     message: "Nothing to update.",
   });
 export type UpdateManagerInput = z.input<typeof updateManagerSchema>;
+
+/** A new sign-in password the Super Admin sets for a Centre Manager. */
+export const setManagerPasswordSchema = z.object({
+  password: z.string().superRefine((value, ctx) => {
+    const problem = passwordProblem(value);
+    if (problem) ctx.addIssue({ code: "custom", message: problem });
+  }),
+});
+export type SetManagerPasswordInput = z.input<typeof setManagerPasswordSchema>;
 
 export const weekdayNames = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
 export const weekdayShort = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;

@@ -6,6 +6,7 @@ import { PageSkeleton, Section, Stat, StatGrid } from "@/components/dojo/blocks"
 import { FilterBar, FilterSelect } from "@/components/dojo/filters";
 import { PageHead } from "@/components/dojo/page-head";
 import { DataTable } from "@/components/dojo/table";
+import { centreAndBatch } from "@/lib/centre-batch-filter";
 import { getAdminScope, listLedgers, listSchoolBatches } from "@/lib/data/school";
 import { dateLabel, monthLabel, shortMonthLabel } from "@/lib/dates";
 import { isOnline, paymentsFor, pendingOfflinePayments } from "@/lib/demo/finance";
@@ -15,10 +16,16 @@ export const metadata: Metadata = { title: "Collections" };
 
 async function Collections({ searchParams }: { searchParams: PageProps<"/admin/collections">["searchParams"] }) {
   const query = await searchParams;
-  const centre = typeof query.centre === "string" ? query.centre : undefined;
-  const [{ today }, all, { centres }] = await Promise.all([getAdminScope(), listLedgers(), listSchoolBatches()]);
-  const ledgers = all.filter((l) => !centre || l.student.centreCode?.toLowerCase() === centre);
-  const month = today.slice(0, 7);
+  const pick = (key: string) => (typeof query[key] === "string" ? (query[key] as string) : undefined);
+  const [{ today }, all, { centres, batches }] = await Promise.all([getAdminScope(), listLedgers(), listSchoolBatches()]);
+  const { centre, batch, batchOptions } = centreAndBatch(batches, pick("centre"), pick("batch"));
+  const ledgers = all.filter(
+    (l) => (!centre || l.student.centreCode?.toLowerCase() === centre) && (!batch || l.student.batchId === batch.id),
+  );
+  // January to December of this year; the current month unless another is chosen.
+  const year = today.slice(0, 4);
+  const months = Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, "0")}`);
+  const month = months.find((m) => m === pick("month")) ?? today.slice(0, 7);
   const payments = paymentsFor(ledgers);
   const thisMonth = payments.filter((p) => p.paidOn?.startsWith(month));
   const online = thisMonth.filter((p) => isOnline(p.channel));
@@ -29,6 +36,8 @@ async function Collections({ searchParams }: { searchParams: PageProps<"/admin/c
     <>
       <FilterBar action="/admin/collections">
         <FilterSelect name="centre" label="Centre" allLabel="All centres" value={centre} options={centres.map((c) => ({ value: c.code.toLowerCase(), label: c.name }))} />
+        <FilterSelect name="batch" label="Batch" allLabel="All batches" value={batch?.id} options={batchOptions} />
+        <FilterSelect name="month" label="Month" value={month} options={months.map((m) => ({ value: m, label: monthLabel(m) }))} />
       </FilterBar>
       <StatGrid>
         <Stat label={`Collected, ${monthLabel(month)}`} value={formatINR(sum(thisMonth))} note={`${thisMonth.length} payments`} />
@@ -65,10 +74,16 @@ async function Collections({ searchParams }: { searchParams: PageProps<"/admin/c
         />
       </Section>
 
-      <Section title="Recent payments" className="mt-5" flush actions={<ButtonLink href="/admin/payments/record" size="sm">Record offline payment</ButtonLink>}>
+      <Section
+        title={`Payments in ${monthLabel(month)}`}
+        className="mt-5"
+        flush
+        actions={<ButtonLink href="/admin/payments/record" size="sm">Record offline payment</ButtonLink>}
+      >
         <DataTable
-          rows={payments.slice(0, 12)}
+          rows={thisMonth.slice(0, 12)}
           rowKey={(p) => p.receipt ?? p.number}
+          empty={<p className="pb-3 text-warm">No payments in {monthLabel(month)}.</p>}
           columns={[
             {
               header: "Receipt",
@@ -87,10 +102,11 @@ async function Collections({ searchParams }: { searchParams: PageProps<"/admin/c
             { header: "Amount", cell: (p) => formatINR(p.total), align: "right" },
           ]}
         />
-        {payments.length > 12 ? (
+        {thisMonth.length > 12 ? (
           <p className="border-t border-washi px-4 pt-4 text-sm sm:px-[22px]">
+            Showing the latest 12 of {thisMonth.length}.{" "}
             <Link href="/admin/receipts" className="font-bold text-vermilion hover:underline">
-              All {payments.length} receipts
+              All receipts
             </Link>
           </p>
         ) : null}

@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 import { EmptyState, PageHeader, Panel, StatusBadge, TableSkeleton } from "@/components/admin/page-parts";
+import { PasswordStatus } from "@/components/admin/password-status";
+import { SetPasswordDialog } from "@/components/admin/set-password-dialog";
 import { buttonVariants } from "@/components/ui/button";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { listCentres } from "@/lib/data/admin";
@@ -35,8 +37,10 @@ async function CentreTable() {
           <TableRow>
             <TableHead className="w-24">Centre ID</TableHead>
             <TableHead>Name</TableHead>
-            <TableHead className="hidden md:table-cell">Centre Managers</TableHead>
-            <TableHead className="text-right">Active batches</TableHead>
+            {/* Long headers may wrap so the table fits beside the sidebar on 1024px screens. */}
+            <TableHead className="hidden whitespace-normal md:table-cell">Centre Managers</TableHead>
+            <TableHead className="hidden md:table-cell">Password</TableHead>
+            <TableHead className="text-right whitespace-normal">Active batches</TableHead>
             <TableHead>Status</TableHead>
           </TableRow>
         </TableHeader>
@@ -53,11 +57,36 @@ async function CentreTable() {
                 </Link>
                 {centre.city ? <span className="block text-muted-foreground">{centre.city}</span> : null}
               </TableCell>
+              {/* One line per manager in both columns, the same height, so each password sits beside its name. */}
               <TableCell className="hidden whitespace-normal md:table-cell">
                 {centre.managers.length ? (
-                  centre.managers.join(", ")
+                  <ul className="grid gap-2">
+                    {centre.managers.map((manager) => (
+                      <li key={manager.id} className="flex min-h-9 items-center whitespace-nowrap">
+                        {manager.name}
+                      </li>
+                    ))}
+                  </ul>
                 ) : (
                   <span className="text-muted-foreground">None assigned</span>
+                )}
+              </TableCell>
+              <TableCell className="hidden md:table-cell">
+                {centre.managers.length ? (
+                  <ul className="grid gap-2">
+                    {centre.managers.map((manager) => (
+                      <li key={manager.id} className="flex min-h-9 items-center gap-3">
+                        <PasswordStatus
+                          invited={manager.invited}
+                          passwordSetAt={manager.passwordSetAt}
+                          className="min-w-28"
+                        />
+                        <SetPasswordDialog manager={manager} />
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <span className="text-muted-foreground">—</span>
                 )}
               </TableCell>
               <TableCell className="text-right tabular-nums">{centre.activeBatches}</TableCell>

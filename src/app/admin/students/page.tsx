@@ -8,6 +8,7 @@ import { PageHead } from "@/components/dojo/page-head";
 import { Pager, pageOf } from "@/components/dojo/pager";
 import { Pill } from "@/components/dojo/pill";
 import { DataTable } from "@/components/dojo/table";
+import { centreAndBatch } from "@/lib/centre-batch-filter";
 import { getAdminScope, listSchoolBatches, listSchoolStudents } from "@/lib/data/school";
 import { ageOn, dateLabel } from "@/lib/dates";
 import { formatPhone } from "@/lib/format";
@@ -20,14 +21,16 @@ async function Students({ searchParams }: { searchParams: PageProps<"/admin/stud
   const query = await searchParams;
   const pick = (key: string) => (typeof query[key] === "string" ? (query[key] as string) : undefined);
   const q = pick("q")?.trim().toLowerCase();
-  const centre = pick("centre");
   // Active students by default; "all" shows every status.
   const status = pick("status") || "active";
-  const [{ today }, all, { centres }] = await Promise.all([getAdminScope(), listSchoolStudents(), listSchoolBatches()]);
+  const [{ today }, all, { centres, batches }] = await Promise.all([getAdminScope(), listSchoolStudents(), listSchoolBatches()]);
+  const { centre, batch, batchOptions } = centreAndBatch(batches, pick("centre"), pick("batch"));
+
   const rows = all.filter(
     (s) =>
       (status === "all" || s.status === status) &&
       (!centre || s.centre?.code.toLowerCase() === centre) &&
+      (!batch || s.batch?.id === batch.id) &&
       (!q || s.name.toLowerCase().includes(q) || (s.code ?? "").toLowerCase().includes(q) || (s.guardian?.phone ?? "").includes(q)),
   );
   const paging = pageOf(query, rows.length, 25);
@@ -37,6 +40,7 @@ async function Students({ searchParams }: { searchParams: PageProps<"/admin/stud
       <FilterBar action="/admin/students">
         <FilterSearch label="Search students" value={pick("q")} placeholder="Name, student ID or guardian mobile" />
         <FilterSelect name="centre" label="Centre" allLabel="All centres" value={centre} options={centres.map((c) => ({ value: c.code.toLowerCase(), label: c.name }))} />
+        <FilterSelect name="batch" label="Batch" allLabel="All batches" value={batch?.id} options={batchOptions} />
         <FilterSelect
           name="status"
           label="Status"

@@ -42,10 +42,15 @@ export async function listCentres() {
   const { data, error } = await supabase
     .from("centres")
     .select(
-      "id, code, name, city, status, batches(id, status), staff_centre_assignments(user_id, manager:profiles!staff_centre_assignments_user_id_fkey(full_name, is_active))",
+      "id, code, name, city, status, batches(id, status), staff_centre_assignments(user_id, manager:profiles!staff_centre_assignments_user_id_fkey(id, full_name, email, is_active, password_set_at))",
     )
     .order("code");
   if (error) fail("centres", error);
+
+  const active = (centre: (typeof data)[number]) =>
+    centre.staff_centre_assignments.flatMap((row) => (row.manager?.is_active ? [row.manager] : []));
+  const states = await authStates([...new Set(data.flatMap((centre) => active(centre).map((m) => m.id)))]);
+
   return data.map((centre) => ({
     id: centre.id,
     code: centre.code,
@@ -53,9 +58,15 @@ export async function listCentres() {
     city: centre.city,
     status: centre.status,
     activeBatches: centre.batches.filter((batch) => batch.status === "active").length,
-    managers: centre.staff_centre_assignments
-      .filter((row) => row.manager?.is_active)
-      .map((row) => row.manager?.full_name || "Name not set"),
+    managers: active(centre)
+      .map((manager) => ({
+        id: manager.id,
+        name: manager.full_name || "Name not set",
+        email: manager.email,
+        passwordSetAt: manager.password_set_at,
+        invited: !(states.get(manager.id)?.accepted ?? false),
+      }))
+      .sort((a, b) => a.name.localeCompare(b.name)),
   }));
 }
 
@@ -250,7 +261,7 @@ export async function getManager(id: string) {
     supabase
       .from("profiles")
       .select(
-        "id, full_name, email, is_active, staff_profiles(title), staff_centre_assignments!staff_centre_assignments_user_id_fkey(centre_id)",
+        "id, full_name, email, is_active, password_set_at, staff_profiles(title), staff_centre_assignments!staff_centre_assignments_user_id_fkey(centre_id)",
       )
       .eq("id", id)
       .maybeSingle(),
@@ -271,6 +282,7 @@ export async function getManager(id: string) {
       centreIds: data.staff_centre_assignments.map((row) => row.centre_id),
       status: managerStatus(data.is_active, state?.accepted ?? false),
       lastSignInAt: state?.lastSignInAt ?? null,
+      passwordSetAt: data.password_set_at,
     },
     centres,
   };

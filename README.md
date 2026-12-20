@@ -76,6 +76,9 @@ always `123456` and no SMS is sent. After the code, choose the child.
 **Real** (read from and written to Supabase, with row-level security):
 
 - Sign-in for staff and families, roles, and which centres a manager can see.
+- Centre Manager passwords: the Super Admin can set a new one from the Password column on Centres (or the
+  manager's page). It's shown once to pass on; Supabase keeps only a hash, so nobody can see a password later.
+  The column shows when each password was last set (`profiles.password_set_at`, kept by a database trigger).
 - Centres, batches and class times, Centre Managers, students and guardians.
 - Attendance: managers save registers in the Attendance portal (`/manager/register/…`); the Super Admin corrects them on
   `/admin/attendance/…`. Saves go through the `save_attendance` database function. Every change is in the

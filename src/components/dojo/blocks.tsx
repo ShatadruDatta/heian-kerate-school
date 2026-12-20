@@ -78,12 +78,15 @@ export function Stat({
   note,
   href,
   tone,
+  active,
 }: {
   label: string;
   value: ReactNode;
   note?: ReactNode;
   href?: string;
   tone?: "good" | "warn" | "bad";
+  /** The list below is filtered by this tile. */
+  active?: boolean;
 }) {
   const body = (
     <>
@@ -104,7 +107,11 @@ export function Stat({
   );
   const className = "relative block rounded-xl border border-washi bg-ivory p-3.5 sm:p-4";
   return href ? (
-    <Link href={href} className={cn(className, "transition-colors hover:border-ink")}>
+    <Link
+      href={href}
+      aria-current={active ? "true" : undefined}
+      className={cn(className, "transition-colors hover:border-ink", active && "border-ink ring-1 ring-ink")}
+    >
       {body}
     </Link>
   ) : (

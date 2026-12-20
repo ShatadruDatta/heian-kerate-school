@@ -1,5 +1,19 @@
 import { describe, expect, it } from "vitest";
-import { ageOn, dateLabel, dayLabel, longDateLabel, longDayLabel, monthLabel, shortMonthLabel, timestampLabel, todayIST } from "./dates";
+import { ageOn, dateLabel, dayLabel, longDateLabel, longDayLabel, monthLabel, monthsBefore, shortMonthLabel, timestampLabel, todayIST } from "./dates";
+
+describe("monthsBefore", () => {
+  it("keeps the day of the month", () => {
+    expect(monthsBefore("2026-12-21", 1)).toBe("2026-11-21");
+    expect(monthsBefore("2026-01-15", 2)).toBe("2025-11-15");
+    expect(monthsBefore("2026-12-21", 3)).toBe("2026-09-21");
+  });
+
+  it("uses the last day of a shorter month", () => {
+    expect(monthsBefore("2026-03-31", 1)).toBe("2026-02-28");
+    expect(monthsBefore("2028-03-31", 1)).toBe("2028-02-29");
+    expect(monthsBefore("2026-05-31", 1)).toBe("2026-04-30");
+  });
+});
 
 describe("date labels", () => {
   it("writes September as Sep, not Sept", () => {

@@ -11,22 +11,34 @@ import { APPLICATIONS, applicationTone, type ApplicationStatus } from "@/lib/dem
 
 export const metadata: Metadata = { title: "Admissions" };
 
-const STATUSES: ApplicationStatus[] = ["Submitted", "Payment pending", "Documents pending", "Approved", "Rejected"];
+/** The status menu and the tiles above it share these filters. "waiting" is both kinds of waiting on the family. */
+const FILTERS: { value: string; label: string; statuses: ApplicationStatus[] }[] = [
+  { value: "Submitted", label: "Submitted", statuses: ["Submitted"] },
+  { value: "waiting", label: "Waiting on family", statuses: ["Payment pending", "Documents pending"] },
+  { value: "Payment pending", label: "Payment pending", statuses: ["Payment pending"] },
+  { value: "Documents pending", label: "Documents pending", statuses: ["Documents pending"] },
+  { value: "Approved", label: "Approved", statuses: ["Approved"] },
+  { value: "Rejected", label: "Rejected", statuses: ["Rejected"] },
+];
 
 async function Queue({ searchParams }: { searchParams: PageProps<"/admin/admissions">["searchParams"] }) {
   const query = await searchParams;
-  const status = typeof query.status === "string" ? (query.status as ApplicationStatus) : undefined;
-  const rows = APPLICATIONS.filter((a) => !status || a.status === status);
-  const count = (s: ApplicationStatus) => APPLICATIONS.filter((a) => a.status === s).length;
+  const filter = FILTERS.find((f) => f.value === query.status);
+  const rows = APPLICATIONS.filter((a) => !filter || filter.statuses.includes(a.status));
+  const count = (value: string) => {
+    const statuses = FILTERS.find((f) => f.value === value)?.statuses ?? [];
+    return APPLICATIONS.filter((a) => statuses.includes(a.status)).length;
+  };
+  const tile = (value: string) => ({ href: `/admin/admissions?status=${encodeURIComponent(value)}`, active: filter?.value === value });
   return (
     <>
       <StatGrid>
-        <Stat label="Ready to approve" value={String(count("Submitted"))} tone={count("Submitted") ? "warn" : "good"} note="Paid, documents in" href="/admin/admissions?status=Submitted" />
-        <Stat label="Waiting on family" value={String(count("Payment pending") + count("Documents pending"))} note="Payment or documents" />
-        <Stat label="Approved this month" value={String(count("Approved"))} tone="good" note="Student IDs issued" />
+        <Stat label="Ready to approve" value={String(count("Submitted"))} tone={count("Submitted") ? "warn" : "good"} note="Paid, documents in" {...tile("Submitted")} />
+        <Stat label="Waiting on family" value={String(count("waiting"))} note="Payment or documents" {...tile("waiting")} />
+        <Stat label="Approved this month" value={String(count("Approved"))} tone="good" note="Student IDs issued" {...tile("Approved")} />
       </StatGrid>
       <FilterBar action="/admin/admissions" className="mt-5">
-        <FilterSelect name="status" label="Status" allLabel="All applications" value={status} options={STATUSES.map((s) => ({ value: s, label: s }))} />
+        <FilterSelect name="status" label="Status" allLabel="All applications" value={filter?.value} options={FILTERS} />
       </FilterBar>
       <Section flush className="pt-1">
         <DataTable

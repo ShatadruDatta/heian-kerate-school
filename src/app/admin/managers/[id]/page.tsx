@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { FormSkeleton, PageHeader, Panel, StatusBadge } from "@/components/admin/page-parts";
+import { PasswordStatus } from "@/components/admin/password-status";
+import { SetPasswordDialog } from "@/components/admin/set-password-dialog";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { getManager } from "@/lib/data/admin";
 import { AccessToggle, EditManagerForm, ResendInvitation } from "../manager-forms";
@@ -43,6 +45,13 @@ async function ManagerDetail({
           <dt className="text-muted-foreground">Status</dt>
           <dd>
             <StatusBadge status={manager.status} />
+          </dd>
+          <dt className="text-muted-foreground">Password</dt>
+          <dd className="flex flex-wrap items-center gap-3">
+            <PasswordStatus invited={manager.status === "invited"} passwordSetAt={manager.passwordSetAt} />
+            {manager.status === "deactivated" ? null : (
+              <SetPasswordDialog manager={{ id: manager.id, name: manager.fullName, email: manager.email }} />
+            )}
           </dd>
           <dt className="text-muted-foreground">Last signed in</dt>
           <dd className="tabular-nums">

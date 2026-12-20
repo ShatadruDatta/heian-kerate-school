@@ -133,6 +133,7 @@ export function studentRef(student: FamilyStudent): StudentRef {
     centre: student.enrolment?.centre.name ?? null,
     centreCode: student.enrolment?.centre.code ?? null,
     batch: student.enrolment?.batch.name ?? null,
+    batchId: student.enrolment?.batch.id ?? null,
     admittedOn: student.admittedOn,
   };
 }

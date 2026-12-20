@@ -622,6 +622,7 @@ export type Database = {
           id: string;
           is_active: boolean;
           organization_id: string;
+          password_set_at: string | null;
           phone: string | null;
           updated_at: string;
         };
@@ -633,6 +634,7 @@ export type Database = {
           id: string;
           is_active?: boolean;
           organization_id: string;
+          password_set_at?: string | null;
           phone?: string | null;
           updated_at?: string;
         };
@@ -643,6 +645,7 @@ export type Database = {
           id?: string;
           is_active?: boolean;
           organization_id?: string;
+          password_set_at?: string | null;
           phone?: string | null;
           updated_at?: string;
         };

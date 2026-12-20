@@ -31,6 +31,15 @@ export function addDays(iso: IsoDate, days: number): IsoDate {
   return fromUtc(date);
 }
 
+/** The same day `months` months earlier, or that month's last day if it is shorter: 31 Mar -> 28 Feb. */
+export function monthsBefore(iso: IsoDate, months: number): IsoDate {
+  const [year, month, day] = iso.split("-").map(Number);
+  const target = new Date(Date.UTC(year, month - 1 - months, 1));
+  const lastDay = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
+  target.setUTCDate(Math.min(day, lastDay));
+  return fromUtc(target);
+}
+
 export function addMonths(iso: IsoDate, months: number): IsoDate {
   const date = toUtc(iso);
   date.setUTCDate(1);
@@ -107,6 +116,9 @@ export function timestampLabel(value: string | null | undefined): string {
   );
   return `${part.day} ${MONTHS[Number(part.month) - 1].slice(0, 3)} ${part.year}, ${part.hour}:${part.minute}`;
 }
+
+/** Timestamps from Postgres as an IST date: "21 Dec 2026". */
+export const timestampDateLabel = (value: string) => timestampLabel(value).split(",")[0];
 
 /** Whole years between a date of birth and a date. */
 export function ageOn(dob: IsoDate, on: IsoDate): number {
