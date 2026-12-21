@@ -37,10 +37,24 @@ export const optionalText = (max: number) =>
     .optional()
     .transform((value) => value ?? null);
 
+/**
+ * An Indian mobile number that may be left empty (null). A number that's filled in but wrong says
+ * so in words, rather than the generic "Invalid input" a union of the two cases would give.
+ */
 export const optionalMobile = z
-  .union([z.literal(""), z.null(), indianMobile])
+  .string()
+  .nullable()
   .optional()
-  .transform((value) => (value ? value : null));
+  .transform((value, ctx) => {
+    const text = value?.trim() ?? "";
+    if (!text) return null;
+    const normalized = normalizeIndianMobile(text);
+    if (!normalized) {
+      ctx.addIssue({ code: "custom", message: "Enter a 10-digit Indian mobile number." });
+      return z.NEVER;
+    }
+    return normalized;
+  });
 
 /** Trims and lower-cases before checking the format, so pasted addresses with spaces still pass. */
 export const email = z.string().trim().toLowerCase().pipe(z.email("Enter a valid email address."));

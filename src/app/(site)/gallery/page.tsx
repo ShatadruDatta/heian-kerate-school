@@ -1,45 +1,73 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PageHead } from "@/components/dojo/page-head";
-import { DojoPhoto, SiteContainer } from "@/components/site/parts";
-import { GALLERY } from "@/lib/demo/content";
+import { GalleryGrid } from "@/components/site/gallery-grid";
+import { SiteContainer } from "@/components/site/parts";
+import { getWebsiteGallery } from "@/lib/data/public";
+import { galleryByAlbum } from "@/lib/gallery";
 
 export const metadata: Metadata = {
   title: "Gallery",
-  description: "Photographs from classes, gradings and tournaments at HEIAN Karate School.",
+  description: "Photographs and videos from classes, belt examinations and tournaments at HEIAN Karate School.",
 };
 
-export default function GalleryPage() {
-  const categories = Array.from(new Set(GALLERY.map((g) => g.category)));
+export default async function GalleryPage() {
+  const { items, unavailable } = await getWebsiteGallery();
+  const albums = galleryByAlbum(items);
+
   return (
     <SiteContainer>
       <PageHead
         eyebrow="Gallery"
         title="From the training floor"
-        sub="We only publish photographs of students whose families have agreed to it."
+        sub="Classes, belt examinations and tournaments. We only publish students whose families have agreed to it."
       />
-      <div className="grid gap-8">
-        {categories.map((category) => (
-          <section key={category} aria-labelledby={`g-${category}`}>
-            <h2 id={`g-${category}`} className="type-display mb-3 text-2xl">
-              {category}
-            </h2>
-            <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-              {GALLERY.filter((g) => g.category === category).map((item) => (
-                <li key={item.title}>
-                  <figure className="overflow-hidden rounded-xl border border-washi bg-ivory">
-                    <DojoPhoto position={item.position} className="aspect-[4/3]" sizes="(min-width: 1280px) 33vw, (min-width: 640px) 50vw, 100vw" alt={`${item.title}: ${item.caption}`} />
-                    <figcaption className="p-4">
-                      <p className="font-bold">{item.title}</p>
-                      <p className="text-sm text-warm">{item.caption}</p>
-                    </figcaption>
-                  </figure>
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </div>
-      <p className="mt-8 text-sm text-warm">Sample gallery: every picture uses the same placeholder photograph until the school supplies its own.</p>
+      {unavailable ? (
+        <p role="status" className="rounded-xl border border-washi bg-ivory p-5 text-warm">
+          The gallery can’t be shown right now. Please try again in a few minutes.
+        </p>
+      ) : albums.length === 0 ? (
+        <div className="rounded-xl border border-washi bg-ivory p-6 sm:p-8">
+          <p className="type-display text-2xl">Photographs are on their way</p>
+          <p className="mt-1 max-w-[60ch] text-warm">
+            Pictures from classes, gradings and tournaments will appear here. Meanwhile, see what’s coming up on{" "}
+            <Link href="/events" className="font-semibold text-ink underline underline-offset-2 hover:text-vermilion">
+              Events
+            </Link>
+            .
+          </p>
+        </div>
+      ) : (
+        <>
+          {albums.length > 1 ? (
+            <nav aria-label="Albums" className="-mt-2 mb-8">
+              <ul className="flex flex-wrap gap-2">
+                {albums.map((album) => (
+                  <li key={album.value}>
+                    <a
+                      href={`#album-${album.value}`}
+                      className="inline-flex h-10 items-center gap-2 rounded-full border border-washi bg-ivory px-4 text-sm font-semibold hover:border-ink"
+                    >
+                      {album.label}
+                      <span className="text-warm tabular-nums">{album.items.length}</span>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          ) : null}
+          <div className="grid gap-10">
+            {albums.map((album) => (
+              <section key={album.value} id={`album-${album.value}`} aria-labelledby={`album-${album.value}-heading`} className="scroll-mt-28">
+                <h2 id={`album-${album.value}-heading`} className="type-display mb-3 text-2xl">
+                  {album.label}
+                </h2>
+                <GalleryGrid items={album.items} />
+              </section>
+            ))}
+          </div>
+        </>
+      )}
     </SiteContainer>
   );
 }

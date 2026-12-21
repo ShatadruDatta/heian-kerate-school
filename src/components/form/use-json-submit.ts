@@ -11,7 +11,7 @@ export function useJsonSubmit() {
   const [error, setError] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
 
-  async function submit<T = unknown>(url: string, method: "POST" | "PATCH", body: unknown): Promise<Result<T>> {
+  async function submit<T = unknown>(url: string, method: "POST" | "PATCH" | "DELETE", body?: unknown): Promise<Result<T>> {
     setPending(true);
     setError(null);
     setFieldErrors({});
@@ -19,7 +19,7 @@ export function useJsonSubmit() {
       const response = await fetch(url, {
         method,
         headers: { "content-type": "application/json" },
-        body: JSON.stringify(body),
+        body: body === undefined ? undefined : JSON.stringify(body),
       });
       const payload = (await response.json().catch(() => ({}))) as T & Partial<ApiError>;
       if (!response.ok) {

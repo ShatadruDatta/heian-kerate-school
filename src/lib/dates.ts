@@ -47,6 +47,16 @@ export function addMonths(iso: IsoDate, months: number): IsoDate {
   return fromUtc(date);
 }
 
+/** "2026" -> ["2026-01", …, "2026-12"], for a Month menu that runs January to December. */
+export function monthsOfYear(year: string): string[] {
+  return Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, "0")}`);
+}
+
+/** "2026-11" -> "2026-11-30" */
+export function lastDayOfMonth(month: string): IsoDate {
+  return addDays(addMonths(`${month}-01`, 1), -1);
+}
+
 /** 1 = Monday … 7 = Sunday, matching batch_schedules.weekday. */
 export function isoWeekday(iso: IsoDate): number {
   const day = toUtc(iso).getUTCDay();

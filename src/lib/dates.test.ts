@@ -1,5 +1,34 @@
 import { describe, expect, it } from "vitest";
-import { ageOn, dateLabel, dayLabel, longDateLabel, longDayLabel, monthLabel, monthsBefore, shortMonthLabel, timestampLabel, todayIST } from "./dates";
+import {
+  ageOn,
+  dateLabel,
+  dayLabel,
+  lastDayOfMonth,
+  longDateLabel,
+  longDayLabel,
+  monthLabel,
+  monthsBefore,
+  monthsOfYear,
+  shortMonthLabel,
+  timestampLabel,
+  todayIST,
+} from "./dates";
+
+describe("months of a year", () => {
+  it("runs January to December", () => {
+    const months = monthsOfYear("2026");
+    expect(months).toHaveLength(12);
+    expect(months[0]).toBe("2026-01");
+    expect(months[11]).toBe("2026-12");
+  });
+
+  it("finds the last day, including February and December", () => {
+    expect(lastDayOfMonth("2026-11")).toBe("2026-11-30");
+    expect(lastDayOfMonth("2026-12")).toBe("2026-12-31");
+    expect(lastDayOfMonth("2026-02")).toBe("2026-02-28");
+    expect(lastDayOfMonth("2028-02")).toBe("2028-02-29");
+  });
+});
 
 describe("monthsBefore", () => {
   it("keeps the day of the month", () => {

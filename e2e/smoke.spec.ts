@@ -17,6 +17,25 @@ test("public pages list the centres and open admissions", async ({ page }) => {
   await expect(page.getByRole("heading", { level: 1, name: "Apply for admission" })).toBeVisible();
 });
 
+test("the class timetable filters by centre, batch and day", async ({ page }) => {
+  await page.goto("/classes");
+  const batch = page.getByLabel("Batch");
+  await expect(page.getByLabel("Centre")).toBeVisible();
+  await expect(page.getByLabel("Day")).toBeVisible();
+  // With every centre shown, each batch is named with its centre: "Dum Dum · Foundation".
+  const first = batch.locator("option").nth(1);
+  const [centreName, batchName] = (await first.innerText()).split(" · ");
+  const value = (await first.getAttribute("value"))!;
+  await batch.selectOption(value);
+  await expect(page).toHaveURL(new RegExp(`batch=${value}`));
+  const rows = page.getByRole("table").locator("tbody tr");
+  await expect(rows.first()).toBeVisible();
+  for (const row of await rows.all()) {
+    await expect(row).toContainText(centreName);
+    await expect(row).toContainText(batchName.replace(/ \(inactive\)$/, ""));
+  }
+});
+
 test("unknown addresses show the school's not-found page", async ({ page }) => {
   const response = await page.goto("/no-such-page");
   expect(response?.status()).toBe(404);
@@ -63,6 +82,49 @@ test("set-password checks the rules before calling the server", async ({ page })
 test("signed-out visitors are sent from the Admin portal to its sign-in", async ({ page }) => {
   await page.goto("/admin/batches");
   await expect(page).toHaveURL(/\/staff\/login\?next=%2Fadmin%2Fbatches$/);
+});
+
+test("the profile page and its save are only for a signed-in Super Admin", async ({ page, request }) => {
+  await page.goto("/admin/profile");
+  await expect(page).toHaveURL(/\/staff\/login/);
+  const response = await request.patch("/api/admin/profile", {
+    headers: { "content-type": "application/json" },
+    data: { full_name: "Someone else", phone: "" },
+  });
+  expect(response.status()).toBe(401);
+});
+
+test("the gallery is in the main menu after Events", async ({ page, isMobile }) => {
+  await page.goto("/");
+  if (isMobile) await page.getByRole("button", { name: "Menu" }).click();
+  const menu = page.getByRole("navigation", { name: "Main" }).filter({ visible: true });
+  const labels = await menu.getByRole("link").allInnerTexts();
+  expect(labels.indexOf("Gallery")).toBe(labels.indexOf("Events") + 1);
+  await menu.getByRole("link", { name: "Gallery" }).click();
+  await expect(page.getByRole("heading", { level: 1, name: "From the training floor" })).toBeVisible();
+});
+
+test("gallery uploads and removals are only for a signed-in Super Admin", async ({ page, request }) => {
+  await page.goto("/admin/content");
+  await expect(page).toHaveURL(/\/staff\/login/);
+  const json = { "content-type": "application/json" };
+  const link = await request.post("/api/admin/gallery/uploads", { headers: json, data: { content_type: "image/jpeg", size: 1000 } });
+  expect(link.status()).toBe(401);
+  const save = await request.post("/api/admin/gallery", {
+    headers: json,
+    data: { title: "Not mine", album: "class", consent: true, path: "00000000-0000-4000-8000-000000000000/00000000-0000-4000-8000-000000000001.jpg" },
+  });
+  expect(save.status()).toBe(401);
+  const remove = await request.delete("/api/admin/gallery/00000000-0000-4000-8000-000000000001", { headers: json });
+  expect(remove.status()).toBe(401);
+});
+
+test("report exports are only for a signed-in Super Admin", async ({ request }) => {
+  for (const path of ["reports", "overdue", "invoices", "receipts", "students"]) {
+    const response = await request.get(`/admin/${path}/export?format=csv`, { maxRedirects: 0 });
+    expect(response.status()).toBe(307);
+    expect(response.headers().location).toMatch(new RegExp(`/staff/login\\?next=%2Fadmin%2F${path}%2Fexport`));
+  }
 });
 
 test("signed-out visitors are sent from the Centre Manager pages to Attendance portal sign-in", async ({ page }) => {

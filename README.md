@@ -84,13 +84,17 @@ always `123456` and no SMS is sent. After the code, choose the child.
   `/admin/attendance/…`. Saves go through the `save_attendance` database function. Every change is in the
   audit history.
 - The public class timetable, centre pages and instructors.
+- The website gallery: the Super Admin uploads photos and videos from Website content (`/admin/content`), and
+  they show on `/gallery`. Files go from the browser straight into the public `gallery` storage bucket
+  through a one-off upload link. The server then checks each file's type and size and lists it, but only
+  after the uploader confirms photo consent. Removing an item deletes the file too.
 
 **Sample** (fixed fictional data in [src/lib/demo](src/lib/demo), marked with a "Sample data" tag on screen):
 
 - Fees, invoices, payments, receipts, late fees, refunds and reconciliation (Phase 1C).
 - Admissions applications and the online payment step (Phase 1B).
 - Belts, gradings, examinations and events (Phase 2).
-- Notices, news, gallery and website content.
+- Notices, news and page text on Website content.
 
 Forms on sample screens check what you enter and show the next step, but save nothing to the database
 (the admissions wizard keeps answers in the browser tab). Nothing is charged or sent.

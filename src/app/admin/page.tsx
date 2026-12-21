@@ -3,77 +3,112 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ButtonLink } from "@/components/dojo/actions";
 import { PageSkeleton, Section, Stat, StatGrid } from "@/components/dojo/blocks";
+import { FilterBar, FilterSelect } from "@/components/dojo/filters";
 import { PageHead } from "@/components/dojo/page-head";
 import { Pill, SampleData } from "@/components/dojo/pill";
 import { DataTable } from "@/components/dojo/table";
-import { getAdminScope, listAttendance, listLedgers, listSchoolBatches, listSchoolStudents } from "@/lib/data/school";
-import { addDays, dayLabel, monthLabel } from "@/lib/dates";
+import { getAdminScope, listAttendance, listEnrolmentSpans, listLedgers, listSchoolBatches, listSchoolStudents } from "@/lib/data/school";
+import { addDays, dayLabel, daysBetween, lastDayOfMonth, monthLabel, monthName, monthsOfYear } from "@/lib/dates";
 import { APPLICATIONS } from "@/lib/demo/admissions";
 import { pendingOfflinePayments } from "@/lib/demo/finance";
 import { formatINR, percent } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Overview" };
 
-async function Overview() {
+async function Overview({ searchParams }: { searchParams: PageProps<"/admin">["searchParams"] }) {
+  const query = await searchParams;
   const { today } = await getAdminScope();
-  const [students, ledgers, { centres, batches }, attendance] = await Promise.all([
+  // January to December of this year; the current month unless another is chosen.
+  const current = today.slice(0, 7);
+  const months = monthsOfYear(today.slice(0, 4));
+  const month = months.find((m) => m === query.month) ?? current;
+  const past = month < current;
+  // Payments and registers are those within the month. Students and dues are as they stood on its
+  // last day, which for this month means today.
+  const asOf = past ? lastDayOfMonth(month) : today;
+  const asOfLabel = `${Number(asOf.slice(8))} ${monthName(month).slice(0, 3)}`; // "30 Nov"
+  const [students, enrolments, ledgers, { centres, batches }, attendance] = await Promise.all([
     listSchoolStudents(),
+    listEnrolmentSpans(),
     listLedgers(),
     listSchoolBatches(),
-    listAttendance({ days: 28 }),
+    // From the 1st of the month, and at least the fortnight "Registers not saved" looks back over.
+    listAttendance({ days: Math.max(14, daysBetween(`${month}-01`, today) + 1) }),
   ]);
-  const month = today.slice(0, 7);
-  const active = students.filter((s) => s.status === "active" && s.centre);
-  const collected = ledgers.flatMap((l) => l.invoices).filter((i) => i.paidOn?.startsWith(month));
-  const open = ledgers.flatMap((l) => l.unpaid);
+  // This month: students active now, as on the Students page. Earlier months: who was enrolled on
+  // the last day, keyed by student so a transfer that day doesn't count twice.
+  const enrolled = new Map(
+    past
+      ? enrolments.filter((e) => e.start <= asOf && (!e.end || e.end >= asOf)).map((e) => [e.studentId, e.centreId])
+      : students.flatMap((s) => (s.status === "active" && s.centre ? [[s.id, s.centre.id] as const] : [])),
+  );
+  const enrolledAt = (centreId: string) => [...enrolled.values()].filter((id) => id === centreId).length;
+  const invoices = ledgers.flatMap((l) => l.invoices.map((i) => ({ ...i, centreCode: l.student.centreCode })));
+  const collected = invoices.filter((i) => i.paidOn?.startsWith(month));
+  // Unpaid on `asOf`: issued by then and not yet paid by then. For this month, every open invoice.
+  const open = invoices.filter((i) => i.issuedOn <= asOf && !(i.paidOn && i.paidOn <= asOf));
+  const sessions = attendance.sessions.filter((s) => s.date.startsWith(month));
+  const sum = (list: typeof invoices) => list.reduce((n, i) => n + i.total, 0);
   const frozen = ledgers.filter((l) => l.frozen);
   const offline = pendingOfflinePayments(ledgers, today);
   const pendingApps = APPLICATIONS.filter((a) => a.status === "Submitted" || a.status === "Documents pending");
   const missing = attendance.missing.filter((m) => m.date >= addDays(today, -7));
 
   const rows = centres.map((c) => {
-    const centreStudents = active.filter((s) => s.centre?.id === c.id);
-    const centreLedgers = ledgers.filter((l) => l.student.centreCode === c.code);
-    const sessions = attendance.sessions.filter((s) => s.batch.centre.id === c.id);
-    const present = sessions.reduce((n, s) => n + s.present, 0);
-    const marked = sessions.reduce((n, s) => n + s.present + s.absent, 0);
+    const centreSessions = sessions.filter((s) => s.batch.centre.id === c.id);
     return {
       centre: c,
       batches: batches.filter((b) => b.centre.id === c.id && b.status === "active").length,
-      students: centreStudents.length,
-      attendance: percent(present, marked),
-      collected: centreLedgers.flatMap((l) => l.invoices).filter((i) => i.paidOn?.startsWith(month)).reduce((n, i) => n + i.total, 0),
-      outstanding: centreLedgers.reduce((n, l) => n + l.outstanding, 0),
+      students: enrolledAt(c.id),
+      attendance: attendanceRate(centreSessions),
+      collected: sum(collected.filter((i) => i.centreCode === c.code)),
+      outstanding: sum(open.filter((i) => i.centreCode === c.code)),
     };
   });
 
   const attention = [
     { label: "Admissions to review", count: pendingApps.length, href: "/admin/admissions", tone: "warn" as const },
     { label: "Cash and UPI payments to confirm", count: offline.length, href: "/admin/collections", tone: "warn" as const },
-    { label: "Frozen accounts (3 months unpaid)", count: frozen.length, href: "/admin/overdue", tone: "bad" as const },
+    { label: "Frozen accounts (3 months unpaid)", count: frozen.length, href: "/admin/overdue?missed=frozen", tone: "bad" as const },
     { label: "Registers not saved (last 7 days)", count: missing.length, href: "/admin/attendance", tone: "bad" as const },
   ];
 
   return (
     <>
-      <PageHead eyebrow="Super Admin" title="Overview" sub={`Across all training centres · ${monthLabel(month)}`} />
+      <PageHead
+        eyebrow="Super Admin"
+        title="Overview"
+        sub={`Across all training centres · ${monthLabel(month)}`}
+        actions={
+          <FilterBar action="/admin" className="mb-0">
+            <FilterSelect name="month" label="Month" value={month} options={months.map((m) => ({ value: m, label: monthLabel(m) }))} />
+          </FilterBar>
+        }
+      />
       <StatGrid>
-        <Stat label="Active students" value={String(active.length)} note={`Across ${centres.length} centres`} href="/admin/students" />
-        <Stat label={`Collected in ${monthLabel(month).split(" ")[0]}`} value={formatINR(collected.reduce((n, i) => n + i.total, 0))} note={`${collected.length} payments · sample`} href="/admin/collections" />
         <Stat
-          label="Outstanding"
-          value={formatINR(open.reduce((n, i) => n + i.total, 0))}
+          label="Active students"
+          value={String(enrolled.size)}
+          note={past ? `On ${asOfLabel}, across ${centres.length} centres` : `Across ${centres.length} centres`}
+          href="/admin/students"
+        />
+        <Stat
+          label={`Collected in ${monthName(month)}`}
+          value={formatINR(sum(collected))}
+          note={`${collected.length} payments · sample`}
+          href={month === current ? "/admin/collections" : `/admin/collections?month=${month}`}
+        />
+        <Stat
+          label={past ? `Outstanding on ${asOfLabel}` : "Outstanding"}
+          value={formatINR(sum(open))}
           tone="warn"
           note={`${open.length} open invoices · sample`}
           href="/admin/overdue"
         />
         <Stat
-          label="Attendance, 4 weeks"
-          value={percent(
-            attendance.sessions.reduce((n, s) => n + s.present, 0),
-            attendance.sessions.reduce((n, s) => n + s.present + s.absent, 0),
-          )}
-          note={`${attendance.sessions.length} registers saved`}
+          label={`Attendance in ${monthName(month)}`}
+          value={attendanceRate(sessions)}
+          note={sessions.length ? `${sessions.length} registers saved` : "No registers saved"}
           href="/admin/attendance"
         />
       </StatGrid>
@@ -100,7 +135,7 @@ async function Overview() {
             ]}
           />
         </Section>
-        <Section title="Needs attention">
+        <Section title="Needs attention" description={month === current ? undefined : `These are for today, not ${monthLabel(month)}.`}>
           <ul className="divide-y divide-washi">
             {attention.map((a) => (
               <li key={a.label}>
@@ -141,10 +176,17 @@ async function Overview() {
   );
 }
 
-export default function OverviewPage() {
+function attendanceRate(sessions: { present: number; absent: number }[]) {
+  return percent(
+    sessions.reduce((n, s) => n + s.present, 0),
+    sessions.reduce((n, s) => n + s.present + s.absent, 0),
+  );
+}
+
+export default function OverviewPage({ searchParams }: PageProps<"/admin">) {
   return (
     <Suspense fallback={<PageSkeleton tiles={4} rows={5} />}>
-      <Overview />
+      <Overview searchParams={searchParams} />
     </Suspense>
   );
 }

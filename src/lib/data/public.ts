@@ -2,6 +2,7 @@ import "server-only";
 import { createClient } from "@supabase/supabase-js";
 import { cacheLife, cacheTag } from "next/cache";
 import { todayIST } from "@/lib/dates";
+import { GALLERY_COLUMNS, galleryItemFromRow, type GalleryItem } from "@/lib/gallery";
 import { publicEnv } from "@/lib/env";
 import type { Database } from "@/lib/supabase/database.types";
 
@@ -118,6 +119,29 @@ async function loadWebsiteData(): Promise<WebsiteData> {
           .sort((a, b) => (a.slots[0]?.start_time ?? "").localeCompare(b.slots[0]?.start_time ?? "")),
       })),
   };
+}
+
+/**
+ * The public gallery, newest first. Cached like the rest of the website; uploads and removals call
+ * revalidateTag("gallery").
+ */
+export async function getWebsiteGallery(): Promise<{ items: GalleryItem[]; unavailable: boolean }> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("gallery");
+  try {
+    const { data, error } = await visitorClient()
+      .from("gallery_items")
+      .select(GALLERY_COLUMNS)
+      .order("created_at", { ascending: false })
+      .limit(300);
+    if (error) throw new Error(`Couldn't load the gallery: ${error.message}`);
+    const url = publicEnv().NEXT_PUBLIC_SUPABASE_URL;
+    return { items: data.map((row) => galleryItemFromRow(row, url)), unavailable: false };
+  } catch (error) {
+    console.error("Gallery unavailable", error instanceof Error ? error.message : error);
+    return { items: [], unavailable: true };
+  }
 }
 
 /** Today's date for public pages (upcoming events), refreshed hourly. */

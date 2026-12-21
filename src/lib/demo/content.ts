@@ -64,15 +64,6 @@ export function storyBySlug(slug: string) {
   return STORIES.find((story) => story.slug === slug);
 }
 
-export const GALLERY = [
-  { title: "Kata practice", caption: "Junior batch · Dum Dum", category: "Class photographs", centre: "Dum Dum", position: "70% center" },
-  { title: "Kiai", caption: "Foundation batch · Lake Town", category: "Class photographs", centre: "Lake Town", position: "40% center" },
-  { title: "Winter grading", caption: "Belt examination · Salt Lake", category: "Belt examinations", centre: "Salt Lake", position: "85% center" },
-  { title: "Kumite cup squad", caption: "District cup · Barasat", category: "Tournaments", centre: "All centres", position: "55% center" },
-  { title: "Bow-in", caption: "Intermediate batch · Salt Lake", category: "Class photographs", centre: "Salt Lake", position: "20% center" },
-  { title: "Self-defence seminar", caption: "Open session · Dum Dum", category: "Events", centre: "Dum Dum", position: "62% center" },
-];
-
 export type Notice = {
   id: string;
   subject: string;

@@ -15,6 +15,7 @@ const NAV = [
   { href: "/classes", label: "Classes" },
   { href: "/admissions", label: "Admissions" },
   { href: "/events", label: "Events" },
+  { href: "/gallery", label: "Gallery" },
   { href: "/about", label: "About" },
 ];
 
@@ -104,7 +105,6 @@ function SiteHeaderView({ pathname }: { pathname: string }) {
                 {[
                   { href: "/instructors", label: "Instructors" },
                   { href: "/news", label: "News" },
-                  { href: "/gallery", label: "Gallery" },
                   { href: "/contact", label: "Contact" },
                 ].map((item) => (
                   <li key={item.href}>

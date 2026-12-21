@@ -57,7 +57,7 @@ const NAV: NavGroup[] = [
 
 async function AdminIdentity() {
   const viewer = await requireSuperAdmin();
-  return <Identity name={viewer.fullName || viewer.email || "Super Admin"} role="Super Admin" to="staff" />;
+  return <Identity name={viewer.fullName || viewer.email || "Super Admin"} role="Super Admin" to="staff" href="/admin/profile" />;
 }
 
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { batchSchema, centreSchema, inviteManagerSchema, updateManagerSchema } from "@/lib/validation/admin";
+import { batchSchema, centreSchema, inviteManagerSchema, updateManagerSchema, updateProfileSchema } from "@/lib/validation/admin";
 import { normalizeIndianMobile } from "@/lib/validation/common";
 
 describe("normalizeIndianMobile", () => {
@@ -92,5 +92,26 @@ describe("manager schemas", () => {
 
   it("rejects an empty update", () => {
     expect(updateManagerSchema.safeParse({}).success).toBe(false);
+  });
+});
+
+describe("updateProfileSchema", () => {
+  it("trims the name and normalises the mobile number", () => {
+    expect(updateProfileSchema.parse({ full_name: "  Demo Admin ", phone: "98123 45678" })).toEqual({ full_name: "Demo Admin", phone: "+919812345678" });
+  });
+
+  it("asks for a mobile number when it is left empty or missing", () => {
+    const message = (input: unknown) => updateProfileSchema.safeParse(input).error?.issues.find((i) => i.path[0] === "phone")?.message;
+    expect(message({ full_name: "Demo Admin", phone: "" })).toBe("Enter your mobile number.");
+    expect(message({ full_name: "Demo Admin", phone: "   " })).toBe("Enter your mobile number.");
+    expect(message({ full_name: "Demo Admin" })).toBe("Enter your mobile number.");
+  });
+
+  it("asks for a name and a real mobile number", () => {
+    const result = updateProfileSchema.safeParse({ full_name: " ", phone: "12345" });
+    expect(result.success).toBe(false);
+    const fields = result.error?.issues.map((i) => i.path.join(".")) ?? [];
+    expect(fields).toEqual(expect.arrayContaining(["full_name", "phone"]));
+    expect(result.error?.issues.find((i) => i.path[0] === "phone")?.message).toBe("Enter a 10-digit Indian mobile number.");
   });
 });

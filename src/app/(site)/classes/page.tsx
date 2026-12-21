@@ -5,6 +5,7 @@ import { FilterBar, FilterSelect } from "@/components/dojo/filters";
 import { PageHead } from "@/components/dojo/page-head";
 import { SiteContainer } from "@/components/site/parts";
 import { Timetable, timetableRows } from "@/components/site/timetable";
+import { centreAndBatch } from "@/lib/centre-batch-filter";
 import { centreSlug, getWebsiteData } from "@/lib/data/public";
 import { weekdayNames } from "@/lib/validation/admin";
 
@@ -15,10 +16,14 @@ export const metadata: Metadata = {
 
 async function Classes({ searchParams }: { searchParams: PageProps<"/classes">["searchParams"] }) {
   const query = await searchParams;
-  const centre = typeof query.centre === "string" ? query.centre : undefined;
-  const day = typeof query.day === "string" ? Number(query.day) : undefined;
+  const pick = (key: string) => (typeof query[key] === "string" ? (query[key] as string) : undefined);
+  const day = pick("day") ? Number(pick("day")) : undefined;
   const { centres, unavailable } = await getWebsiteData();
-  const rows = timetableRows(centres, { centre, day: day && day >= 1 && day <= 7 ? day : undefined });
+  // The website lists running batches only. Batch names repeat across centres, so the Batch menu
+  // narrows to the chosen centre, or names each batch's centre when every centre is shown.
+  const batches = centres.flatMap((c) => c.batches.map((b) => ({ id: b.id, name: b.name, status: "active", centre: { id: c.id, code: c.code, name: c.name } })));
+  const { centre, batch, batchOptions } = centreAndBatch(batches, pick("centre"), pick("batch"));
+  const rows = timetableRows(centres, { centre, batchId: batch?.id, day: day && day >= 1 && day <= 7 ? day : undefined });
 
   return (
     <>
@@ -30,6 +35,7 @@ async function Classes({ searchParams }: { searchParams: PageProps<"/classes">["
           value={centre}
           options={centres.map((c) => ({ value: centreSlug(c.code), label: c.name }))}
         />
+        <FilterSelect name="batch" label="Batch" allLabel="All batches" value={batch?.id} options={batchOptions} />
         <FilterSelect
           name="day"
           label="Day"

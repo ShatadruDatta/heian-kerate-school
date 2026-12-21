@@ -1,6 +1,7 @@
 import { z } from "zod";
+import { GALLERY_ALBUMS, GALLERY_PATH_PATTERN, galleryFileProblem, isGalleryContentType, type GalleryAlbum } from "@/lib/gallery";
 import { passwordProblem } from "@/lib/password";
-import { email, optionalEmail, optionalMobile, optionalText, recordStatus, uuid } from "@/lib/validation/common";
+import { email, indianMobile, optionalEmail, optionalMobile, optionalText, recordStatus, uuid } from "@/lib/validation/common";
 
 export const centreSchema = z.object({
   code: z
@@ -101,3 +102,41 @@ export type SetManagerPasswordInput = z.input<typeof setManagerPasswordSchema>;
 
 export const weekdayNames = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"] as const;
 export const weekdayShort = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
+
+/** The signed-in Super Admin's own name and mobile number, from Your profile. Both are required. */
+export const updateProfileSchema = z.object({
+  full_name: z.string().trim().min(2, "Enter your full name.").max(120, "Use 120 characters or fewer."),
+  phone: z.string({ error: "Enter your mobile number." }).trim().min(1, "Enter your mobile number.").pipe(indianMobile),
+});
+export type UpdateProfileInput = z.input<typeof updateProfileSchema>;
+
+const GALLERY_ALBUM_VALUES = GALLERY_ALBUMS.map((a) => a.value) as [GalleryAlbum, ...GalleryAlbum[]];
+
+/** Step 1 of a gallery upload: the file the browser is about to send, checked before it gets an upload link. */
+export const galleryUploadSchema = z
+  .object({
+    content_type: z.string().transform((value, ctx) => {
+      if (isGalleryContentType(value)) return value;
+      ctx.addIssue({ code: "custom", message: galleryFileProblem({ type: value, size: 1 }) ?? "Choose another file." });
+      return z.NEVER;
+    }),
+    size: z.number().int().nonnegative(),
+  })
+  .superRefine((file, ctx) => {
+    const problem = galleryFileProblem({ type: file.content_type, size: file.size });
+    if (problem) ctx.addIssue({ code: "custom", path: ["size"], message: problem });
+  });
+
+/** What the Super Admin fills in for each upload. The same rules run in the dialog before any file is sent. */
+export const galleryDetailsSchema = z.object({
+  title: z.string().trim().min(2, "Enter a title of at least 2 characters.").max(80, "Use 80 characters or fewer."),
+  caption: optionalText(160),
+  album: z.enum(GALLERY_ALBUM_VALUES, { error: "Choose an album." }),
+  consent: z.literal(true, { error: "Confirm photo consent before you upload." }),
+});
+export type GalleryDetailsInput = z.input<typeof galleryDetailsSchema>;
+
+/** Step 2: the uploaded file's path, chosen by the server in step 1, with its details. */
+export const galleryItemSchema = galleryDetailsSchema.extend({
+  path: z.string().regex(GALLERY_PATH_PATTERN, "Upload the file again."),
+});

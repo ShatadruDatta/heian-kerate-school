@@ -8,7 +8,7 @@ import { PageHead } from "@/components/dojo/page-head";
 import { DataTable } from "@/components/dojo/table";
 import { centreAndBatch } from "@/lib/centre-batch-filter";
 import { getAdminScope, listLedgers, listSchoolBatches } from "@/lib/data/school";
-import { dateLabel, monthLabel, shortMonthLabel } from "@/lib/dates";
+import { dateLabel, monthLabel, monthsOfYear, shortMonthLabel } from "@/lib/dates";
 import { isOnline, paymentsFor, pendingOfflinePayments } from "@/lib/demo/finance";
 import { formatINR } from "@/lib/format";
 
@@ -23,8 +23,7 @@ async function Collections({ searchParams }: { searchParams: PageProps<"/admin/c
     (l) => (!centre || l.student.centreCode?.toLowerCase() === centre) && (!batch || l.student.batchId === batch.id),
   );
   // January to December of this year; the current month unless another is chosen.
-  const year = today.slice(0, 4);
-  const months = Array.from({ length: 12 }, (_, i) => `${year}-${String(i + 1).padStart(2, "0")}`);
+  const months = monthsOfYear(today.slice(0, 4));
   const month = months.find((m) => m === pick("month")) ?? today.slice(0, 7);
   const payments = paymentsFor(ledgers);
   const thisMonth = payments.filter((p) => p.paidOn?.startsWith(month));

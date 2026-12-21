@@ -24,10 +24,13 @@ export function DataTable<T>({
   caption,
   footer,
   className,
+  rowClassName,
 }: {
   columns: Column<T>[];
   rows: T[];
   rowKey: (row: T, index: number) => string;
+  /** Extra classes for one row, such as a bold total row. */
+  rowClassName?: (row: T) => string | undefined;
   empty?: ReactNode;
   caption?: string;
   footer?: ReactNode;
@@ -58,7 +61,7 @@ export function DataTable<T>({
         </thead>
         <tbody>
           {rows.map((row, r) => (
-            <tr key={rowKey(row, r)} className="border-b border-washi last:border-b-0 hover:bg-paper/40">
+            <tr key={rowKey(row, r)} className={cn("border-b border-washi last:border-b-0 hover:bg-paper/40", rowClassName?.(row))}>
               {columns.map((column, i) => (
                 <td
                   key={i}

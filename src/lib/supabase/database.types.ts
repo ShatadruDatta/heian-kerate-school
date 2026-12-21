@@ -425,6 +425,67 @@ export type Database = {
           },
         ];
       };
+      gallery_items: {
+        Row: {
+          album: Database["public"]["Enums"]["gallery_album"];
+          caption: string | null;
+          consent_confirmed: boolean;
+          content_type: string;
+          created_at: string;
+          created_by: string | null;
+          id: string;
+          media: Database["public"]["Enums"]["gallery_media"];
+          organization_id: string;
+          size_bytes: number;
+          storage_path: string;
+          title: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          album: Database["public"]["Enums"]["gallery_album"];
+          caption?: string | null;
+          consent_confirmed: boolean;
+          content_type: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          media: Database["public"]["Enums"]["gallery_media"];
+          organization_id?: string;
+          size_bytes: number;
+          storage_path: string;
+          title: string;
+        };
+        Update: {
+          album?: Database["public"]["Enums"]["gallery_album"];
+          caption?: string | null;
+          consent_confirmed?: boolean;
+          content_type?: string;
+          created_at?: string;
+          created_by?: string | null;
+          id?: string;
+          media?: Database["public"]["Enums"]["gallery_media"];
+          organization_id?: string;
+          size_bytes?: number;
+          storage_path?: string;
+          title?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "gallery_items_created_by_fkey";
+            columns: ["created_by"];
+            isOneToOne: false;
+            referencedRelation: "profiles";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "gallery_items_organization_id_fkey";
+            columns: ["organization_id"];
+            isOneToOne: false;
+            referencedRelation: "organizations";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
       guardians: {
         Row: {
           created_at: string;
@@ -1133,6 +1194,8 @@ export type Database = {
       app_role: "super_admin" | "centre_manager" | "guardian" | "student" | "accountant";
       attendance_status: "present" | "absent";
       enrollment_status: "active" | "ended";
+      gallery_album: "class" | "grading" | "tournament" | "event";
+      gallery_media: "photo" | "video";
       notification_channel: "email" | "whatsapp" | "sms";
       notification_status: "pending" | "sending" | "sent" | "failed" | "cancelled";
       record_status: "active" | "inactive";
@@ -1261,6 +1324,8 @@ export const Constants = {
       app_role: ["super_admin", "centre_manager", "guardian", "student", "accountant"],
       attendance_status: ["present", "absent"],
       enrollment_status: ["active", "ended"],
+      gallery_album: ["class", "grading", "tournament", "event"],
+      gallery_media: ["photo", "video"],
       notification_channel: ["email", "whatsapp", "sms"],
       notification_status: ["pending", "sending", "sent", "failed", "cancelled"],
       record_status: ["active", "inactive"],

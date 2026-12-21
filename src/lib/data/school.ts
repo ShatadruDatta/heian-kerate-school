@@ -72,6 +72,17 @@ export type SchoolStudent = {
   guardian: { name: string; phone: string } | null;
 };
 
+/**
+ * When each enrolment ran, to count who was enrolled on a past day. `end` is the last day enrolled
+ * (inclusive, as the register uses it) and is null while the enrolment is current.
+ */
+export const listEnrolmentSpans = cache(async () => {
+  const { supabase } = await getAdminScope();
+  const { data, error } = await supabase.from("enrollments").select("student_id, centre_id, start_date, end_date");
+  if (error) fail("enrolments", error);
+  return data.map((e) => ({ studentId: e.student_id, centreId: e.centre_id, start: e.start_date, end: e.end_date }));
+});
+
 /** Every student with their current enrolment and primary guardian. */
 export const listSchoolStudents = cache(async (): Promise<SchoolStudent[]> => {
   const { supabase } = await getAdminScope();

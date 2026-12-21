@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
+import { ExportMenu } from "@/components/admin/export-menu";
 import { ButtonLink } from "@/components/dojo/actions";
 import { PageSkeleton, Section } from "@/components/dojo/blocks";
 import { FilterBar, FilterSearch, FilterSelect } from "@/components/dojo/filters";
@@ -12,6 +13,7 @@ import { centreAndBatch } from "@/lib/centre-batch-filter";
 import { getAdminScope, listSchoolBatches, listSchoolStudents } from "@/lib/data/school";
 import { ageOn, dateLabel } from "@/lib/dates";
 import { formatPhone } from "@/lib/format";
+import { filterStudents, STUDENT_STATUS_FILTERS, statusWord, studentStatus } from "@/lib/reports/students";
 
 export const metadata: Metadata = { title: "Students" };
 
@@ -20,25 +22,37 @@ const statusTone = { active: "good", inactive: "neutral", suspended: "bad", pend
 async function Students({ searchParams }: { searchParams: PageProps<"/admin/students">["searchParams"] }) {
   const query = await searchParams;
   const pick = (key: string) => (typeof query[key] === "string" ? (query[key] as string) : undefined);
-  const q = pick("q")?.trim().toLowerCase();
   // Active students by default; "all" shows every status.
-  const status = pick("status") || "active";
+  const status = studentStatus(pick("status"));
   const [{ today }, all, { centres, batches }] = await Promise.all([getAdminScope(), listSchoolStudents(), listSchoolBatches()]);
   const { centre, batch, batchOptions } = centreAndBatch(batches, pick("centre"), pick("batch"));
-
-  const rows = all.filter(
-    (s) =>
-      (status === "all" || s.status === status) &&
-      (!centre || s.centre?.code.toLowerCase() === centre) &&
-      (!batch || s.batch?.id === batch.id) &&
-      (!q || s.name.toLowerCase().includes(q) || (s.code ?? "").toLowerCase().includes(q) || (s.guardian?.phone ?? "").includes(q)),
-  );
+  const rows = filterStudents(all, { status, centre, batchId: batch?.id, search: pick("q"), today });
   const paging = pageOf(query, rows.length, 25);
+  // The export lists every student below, on all pages: same search, centre, batch and status.
+  const exportParams = Object.fromEntries(
+    Object.entries({ q: pick("q")?.trim(), centre, batch: batch?.id, status }).filter((e): e is [string, string] => Boolean(e[1])),
+  );
 
   return (
     <>
+      <PageHead
+        eyebrow="Super Admin"
+        title="Students"
+        sub="Every student at every centre. Open a record to edit it, transfer the student or see their attendance."
+        actions={
+          <>
+            <ButtonLink href="/admin/admissions" variant="outline">Admissions</ButtonLink>
+            <ExportMenu
+              href="/admin/students/export"
+              what={rows.length === 1 ? "This student" : `These ${rows.length} students`}
+              params={exportParams}
+              disabled={!rows.length}
+            />
+          </>
+        }
+      />
       <FilterBar action="/admin/students">
-        <FilterSearch label="Search students" value={pick("q")} placeholder="Name, student ID or guardian mobile" />
+        <FilterSearch label="Search students" value={pick("q")} placeholder="Name, ID, age, centre, batch or guardian" />
         <FilterSelect name="centre" label="Centre" allLabel="All centres" value={centre} options={centres.map((c) => ({ value: c.code.toLowerCase(), label: c.name }))} />
         <FilterSelect name="batch" label="Batch" allLabel="All batches" value={batch?.id} options={batchOptions} />
         <FilterSelect
@@ -47,15 +61,11 @@ async function Students({ searchParams }: { searchParams: PageProps<"/admin/stud
           allLabel="Any status"
           allValue="all"
           value={status}
-          options={[
-            { value: "active", label: "Active" },
-            { value: "inactive", label: "Left the school" },
-            { value: "suspended", label: "Suspended" },
-          ]}
+          options={STUDENT_STATUS_FILTERS}
         />
       </FilterBar>
       <Section flush className="pt-1">
-        <p className="px-4 pb-2 text-sm text-warm sm:px-[22px]">
+        <p role="status" className="px-4 pb-2 text-sm text-warm sm:px-[22px]">
           {rows.length} {rows.length === 1 ? "student" : "students"}
         </p>
         <DataTable
@@ -81,7 +91,7 @@ async function Students({ searchParams }: { searchParams: PageProps<"/admin/stud
               header: "Status",
               cell: (s) => (
                 <Pill tone={statusTone[s.status as keyof typeof statusTone] ?? "neutral"}>
-                  {s.status === "inactive" ? "Left" : s.status[0].toUpperCase() + s.status.slice(1)}
+                  {statusWord(s.status)}
                 </Pill>
               ),
             },
@@ -95,16 +105,8 @@ async function Students({ searchParams }: { searchParams: PageProps<"/admin/stud
 
 export default function StudentsPage({ searchParams }: PageProps<"/admin/students">) {
   return (
-    <>
-      <PageHead
-        eyebrow="Super Admin"
-        title="Students"
-        sub="Every student at every centre. Open a record to edit it, transfer the student or see their attendance."
-        actions={<ButtonLink href="/admin/admissions" variant="outline">Admissions</ButtonLink>}
-      />
-      <Suspense fallback={<PageSkeleton tiles={0} rows={10} />}>
-        <Students searchParams={searchParams} />
-      </Suspense>
-    </>
+    <Suspense fallback={<PageSkeleton tiles={0} rows={10} />}>
+      <Students searchParams={searchParams} />
+    </Suspense>
   );
 }

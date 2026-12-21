@@ -36,8 +36,10 @@ export function PageHead({
           {back.label}
         </Link>
       ) : null}
+      {/* The text gives way first: a long line wraps so the actions stay on the right, until the
+          screen is too narrow for both and the actions move underneath. */}
       <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1 basis-96">
           {eyebrow ? <p className="type-eyebrow text-vermilion">{eyebrow}</p> : null}
           <h1 className="type-display mt-2 text-[34px] sm:text-[44px] lg:text-[52px]">{title}</h1>
           {sub || sample ? (

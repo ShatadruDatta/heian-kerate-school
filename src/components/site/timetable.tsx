@@ -15,12 +15,13 @@ export type TimetableRow = {
   instructor: string | null;
 };
 
-/** One row per batch and time: "Tue & Thu 17:00–18:00". */
-export function timetableRows(centres: WebsiteCentre[], filter?: { centre?: string; day?: number }): TimetableRow[] {
+/** One row per batch and time: "Tue & Thu 17:00–18:00". `batchId` narrows to one batch. */
+export function timetableRows(centres: WebsiteCentre[], filter?: { centre?: string; batchId?: string; day?: number }): TimetableRow[] {
   const rows: TimetableRow[] = [];
   for (const centre of centres) {
     if (filter?.centre && centreSlug(centre.code) !== filter.centre) continue;
     for (const batch of centre.batches) {
+      if (filter?.batchId && batch.id !== filter.batchId) continue;
       const byTime = new Map<string, { days: number[]; start: string; end: string }>();
       for (const slot of batch.slots) {
         const key = `${slot.start_time}|${slot.end_time}`;
@@ -54,7 +55,7 @@ export function Timetable({ rows, unavailable }: { rows: TimetableRow[]; unavail
       rowKey={(row) => row.key}
       empty={
         <EmptyState title={unavailable ? "The timetable isn't available right now" : "No classes match"}>
-          {unavailable ? "Please try again in a few minutes, or call the office on +91 90000 10001." : "Try another centre or day."}
+          {unavailable ? "Please try again in a few minutes, or call the office on +91 90000 10001." : "Try another centre, batch or day."}
         </EmptyState>
       }
       columns={[

@@ -1,13 +1,14 @@
 "use client";
 
 import Form from "next/form";
-import { Search } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { LoaderCircle, Search } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 /**
  * Filters as a GET form, so every filtered view has a shareable URL and works without
- * JavaScript. Selects apply as soon as they change.
+ * JavaScript. Selects apply as soon as they change; searches as you type.
  */
 export function FilterBar({ action, children, className }: { action: string; children: ReactNode; className?: string }) {
   return (
@@ -75,16 +76,42 @@ export function FilterSelect({
   );
 }
 
+/** Wait this long after the last keystroke before searching, so each letter isn't a round trip. */
+const SEARCH_DELAY_MS = 250;
+
 export function FilterSearch({ name = "q", label, value, placeholder }: { name?: string; label: string; value?: string; placeholder: string }) {
+  const router = useRouter();
+  const [searching, startSearch] = useTransition();
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+
+  // Search with the whole form, so the other filters stay as they are, and replace the URL rather
+  // than adding a history entry per word. The input stays uncontrolled, so the page re-rendering
+  // with an older `value` while a search is on its way never overwrites what is being typed.
+  function searchSoon(input: HTMLInputElement) {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      const form = input.form;
+      if (!form) return;
+      const params = new URLSearchParams();
+      for (const [key, field] of new FormData(form)) if (typeof field === "string") params.append(key, field);
+      startSearch(() => router.replace(`${new URL(form.action).pathname}?${params}`, { scroll: false }));
+    }, SEARCH_DELAY_MS);
+  }
+
+  const Icon = searching ? LoaderCircle : Search;
   return (
     <label className="relative min-w-0 flex-[1_1_240px]">
       <span className="sr-only">{label}</span>
-      <Search aria-hidden className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-warm" />
+      <Icon aria-hidden className={cn("pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-warm", searching && "motion-safe:animate-spin")} />
       <input
         type="search"
         name={name}
         defaultValue={value}
         placeholder={placeholder}
+        onChange={(event) => searchSoon(event.currentTarget)}
+        // Enter submits the form straight away; drop the search that was waiting.
+        onKeyDown={(event) => event.key === "Enter" && clearTimeout(timer.current)}
         className="h-10 w-full rounded-md border border-washi bg-ivory pr-3 pl-9 text-sm text-ink placeholder:text-warm/80 hover:border-ink"
       />
     </label>
