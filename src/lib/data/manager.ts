@@ -204,17 +204,18 @@ export type SavedRegisterRow = {
 };
 
 /** Saved registers for the manager's batches, newest first. */
-export async function listSavedRegisters(filter: { batch?: string; days?: number }) {
+/** Registers saved at the manager's centres between two dates (both included), newest first. */
+export async function listSavedRegisters(filter: { batch?: string; from: string; to: string }) {
   const scope = await getManagerScope();
-  const { supabase, batches, today, viewer } = scope;
+  const { supabase, batches, viewer } = scope;
   const ids = (filter.batch ? batches.filter((b) => b.id === filter.batch) : batches).map((b) => b.id);
   if (!ids.length) return { ...scope, rows: [] as SavedRegisterRow[] };
-  const from = addDays(today, -(filter.days ?? 28));
   const { data, error } = await supabase
     .from("attendance_sessions")
     .select("id, batch_id, session_date, start_time, end_time, saved_at, saved_by, attendance_records(status)")
     .in("batch_id", ids)
-    .gte("session_date", from)
+    .gte("session_date", filter.from)
+    .lte("session_date", filter.to)
     .order("session_date", { ascending: false })
     .order("start_time", { ascending: false });
   if (error) fail("saved registers", error);

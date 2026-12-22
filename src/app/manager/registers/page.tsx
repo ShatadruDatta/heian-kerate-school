@@ -4,10 +4,12 @@ import { Suspense } from "react";
 import { PageSkeleton, Section } from "@/components/dojo/blocks";
 import { FilterBar, FilterSelect } from "@/components/dojo/filters";
 import { PageHead } from "@/components/dojo/page-head";
+import { Pager, pageOf } from "@/components/dojo/pager";
 import { Pill } from "@/components/dojo/pill";
 import { DataTable } from "@/components/dojo/table";
-import { listSavedRegisters } from "@/lib/data/manager";
-import { dayLabel, timestampLabel } from "@/lib/dates";
+import { getManagerScope, listSavedRegisters } from "@/lib/data/manager";
+import { LOOKBACK_PERIODS, lookbackRange } from "@/lib/date-range";
+import { dateLabel, dayLabel, timestampLabel } from "@/lib/dates";
 import { formatTimeRange, percent } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Saved registers" };
@@ -15,12 +17,15 @@ export const metadata: Metadata = { title: "Saved registers" };
 async function Registers({ searchParams }: { searchParams: PageProps<"/manager/registers">["searchParams"] }) {
   const query = await searchParams;
   const batch = typeof query.batch === "string" ? query.batch : undefined;
-  const { rows, batches, centres } = await listSavedRegisters({ batch, days: 28 });
+  // Today comes from the manager's scope (read after the session), not the clock during prerendering.
+  const range = lookbackRange(query.period, (await getManagerScope()).today, "1m");
+  const { rows, batches, centres } = await listSavedRegisters({ batch, from: range.from, to: range.to });
   const showCentre = centres.length > 1;
+  const paging = pageOf(query, rows.length, 30);
 
   return (
     <>
-      <FilterBar action="/manager/registers">
+      <FilterBar action="/manager/registers" className="mb-3">
         <FilterSelect
           name="batch"
           label="Batch"
@@ -28,12 +33,16 @@ async function Registers({ searchParams }: { searchParams: PageProps<"/manager/r
           value={batch}
           options={batches.map((b) => ({ value: b.id, label: showCentre ? `${b.centre.name} · ${b.name}` : b.name }))}
         />
+        <FilterSelect name="period" label="Period" value={range.period} options={[...LOOKBACK_PERIODS]} />
       </FilterBar>
+      <p className="mb-3 text-sm text-warm" role="status">
+        {rows.length} {rows.length === 1 ? "register" : "registers"} from {dateLabel(range.from)} to {dateLabel(range.to)}
+      </p>
       <Section flush className="pt-1">
         <DataTable
-          rows={rows}
+          rows={rows.slice(paging.start, paging.end)}
           rowKey={(r) => r.id}
-          empty={<p className="py-4 text-warm">No registers saved in the last four weeks.</p>}
+          empty={<p className="py-4 text-warm">No registers were saved in this period. Try a longer one.</p>}
           columns={[
             {
               header: "Class",
@@ -56,6 +65,7 @@ async function Registers({ searchParams }: { searchParams: PageProps<"/manager/r
             { header: "Saved", cell: (r) => `${timestampLabel(r.savedAt)}${r.savedByMe ? "" : " (office)"}`, hide: "lg" },
           ]}
         />
+        <Pager path="/manager/registers" query={query} {...paging} total={rows.length} noun="Registers" />
       </Section>
     </>
   );
@@ -64,7 +74,7 @@ async function Registers({ searchParams }: { searchParams: PageProps<"/manager/r
 export default function RegistersPage({ searchParams }: PageProps<"/manager/registers">) {
   return (
     <>
-      <PageHead eyebrow="Attendance portal" title="Saved registers" sub="The last four weeks at your centres." />
+      <PageHead eyebrow="Attendance portal" title="Saved registers" sub="Registers saved at your centres. Choose a longer period to see older ones." />
       <Suspense fallback={<PageSkeleton tiles={0} rows={8} />}>
         <Registers searchParams={searchParams} />
       </Suspense>
