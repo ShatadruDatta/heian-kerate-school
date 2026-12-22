@@ -5,9 +5,9 @@ import { batchSchema } from "@/lib/validation/admin";
 import { uuid } from "@/lib/validation/common";
 import { saveBatch } from "../save-batch";
 
-/** PATCH /api/admin/batches/:id: update a batch and replace its weekly schedule. */
+/** PATCH /api/admin/batches/:id: update a batch and replace its weekly schedule (Super Admin). */
 export async function PATCH(request: Request, ctx: RouteContext<"/api/admin/batches/[id]">) {
-  const guard = await guardAdminMutation(request, "staff");
+  const guard = await guardAdminMutation(request, "super_admin");
   if (!guard.ok) return guard.response;
 
   const id = uuid.safeParse((await ctx.params).id);

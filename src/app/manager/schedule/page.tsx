@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { ButtonLink } from "@/components/dojo/actions";
 import { Card, PageSkeleton, Section } from "@/components/dojo/blocks";
 import { PageHead } from "@/components/dojo/page-head";
 import { Pill } from "@/components/dojo/pill";
@@ -24,7 +23,7 @@ async function Schedule() {
 
   return (
     <>
-      <PageHead eyebrow="Attendance portal" title="Batch schedule" sub="Weekly class times at your centres. Changes show on the website within minutes." />
+      <PageHead eyebrow="Attendance portal" title="Batch schedule" sub="Weekly class times at your centres. To change a class time, ask the school office." />
       <ul className="grid gap-3.5 md:grid-cols-2 xl:grid-cols-3">
         {batches.map((b) => {
           const enrolled = counts.get(b.id) ?? 0;
@@ -45,11 +44,6 @@ async function Schedule() {
                   <div className="h-full bg-ink" style={{ width: `${Math.min(100, (enrolled / b.capacity) * 100)}%` }} />
                 </div>
               ) : null}
-              <div className="mt-auto pt-4">
-                <ButtonLink href={`/manager/schedule/${b.id}/edit`} variant="outline" size="sm">
-                  Edit times
-                </ButtonLink>
-              </div>
             </Card>
           );
         })}

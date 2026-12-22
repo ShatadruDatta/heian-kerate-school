@@ -77,15 +77,15 @@ select is((select count(*) from public.centres where code in ('XA', 'XB', 'XC'))
 select throws_ok(
   $$ insert into public.centres (code, name) values ('XD', 'Sneaky Centre') $$,
   '42501', null, 'manager cannot create centres');
-select lives_ok(
+select throws_ok(
   $$ insert into public.batches (centre_id, name) values ('c2000000-0000-4000-8000-00000000000a', 'Access A2') $$,
-  'manager can create a batch at their own centre');
+  '42501', null, 'manager cannot create a batch, even at their own centre');
 select throws_ok(
   $$ insert into public.batches (centre_id, name) values ('c2000000-0000-4000-8000-00000000000b', 'Access B2') $$,
   '42501', null, 'manager cannot create a batch at another centre');
 select lives_ok(
-  $$ update public.batches set name = 'Hijacked' where id = 'b2000000-0000-4000-8000-0000000000b1' $$,
-  'an update on another centre''s batch runs but matches no rows');
+  $$ update public.batches set name = 'Hijacked' where id in ('b2000000-0000-4000-8000-0000000000a1', 'b2000000-0000-4000-8000-0000000000b1') $$,
+  'a manager''s update on a batch runs but matches no rows, even at their own centre');
 select is((select count(*) from public.audit_logs), 0::bigint, 'manager cannot read the audit log');
 select throws_ok(
   $$ select public.setup_centre_manager('a2000000-0000-4000-8000-000000000006', 'X', 'Instructor', array['c2000000-0000-4000-8000-00000000000b']::uuid[]) $$,
@@ -96,8 +96,8 @@ select throws_ok($$ select * from public.number_sequences $$, '42501', null, 'nu
 
 reset role;
 reset request.jwt.claims;
-select is((select name from public.batches where id = 'b2000000-0000-4000-8000-0000000000b1'), 'Access B1',
-  'the other centre''s batch is unchanged');
+select is((select string_agg(name, ', ' order by name) from public.batches where id in ('b2000000-0000-4000-8000-0000000000a1', 'b2000000-0000-4000-8000-0000000000b1')),
+  'Access A1, Access B1', 'both batches are unchanged: only the Super Admin edits batches');
 
 -- Guardian of student 1 -----------------------------------------------------------
 set local role authenticated;

@@ -4,9 +4,9 @@ import { readJson } from "@/lib/http";
 import { batchSchema } from "@/lib/validation/admin";
 import { saveBatch } from "./save-batch";
 
-/** POST /api/admin/batches: create a batch with its weekly schedule (Super Admin or the centre's manager). */
+/** POST /api/admin/batches: create a batch with its weekly schedule (Super Admin). */
 export async function POST(request: Request) {
-  const guard = await guardAdminMutation(request, "staff");
+  const guard = await guardAdminMutation(request, "super_admin");
   if (!guard.ok) return guard.response;
 
   const body = await readJson(request, batchSchema);

@@ -35,15 +35,12 @@ export function BatchForm({
   defaultCentreId,
   centres,
   mentors,
-  listPath = "/admin/batches",
 }: {
   batchId?: string;
   initial?: BatchFormValues;
   defaultCentreId?: string;
   centres: CentreOption[];
   mentors: Record<string, MentorOption[]>;
-  /** Where to go after creating a batch. */
-  listPath?: string;
 }) {
   const router = useRouter();
   const formId = useId();
@@ -107,7 +104,7 @@ export function BatchForm({
       setSaved(true);
       router.refresh();
     } else {
-      router.push(`${listPath}?centre=${centreId}`);
+      router.push(`/admin/batches?centre=${centreId}`);
       router.refresh();
     }
   }

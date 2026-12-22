@@ -86,7 +86,8 @@ always `123456` and no SMS is sent. After the code, choose the child.
   Supabase's sign-in limit (30 attempts per 5 minutes) applies to each visitor rather than to the server.
   This needs "IP address forwarding" (`security_sb_forwarded_for_enabled`) on in the project's Auth
   settings; it was turned on for the hosted project on 22 Dec 2026, and any new project needs it too.
-- Centres, batches and class times, Centre Managers, students and guardians.
+- Centres, batches and class times, Centre Managers, students and guardians. Only the Super Admin creates
+  batches or changes class times (Admin portal → Batches); Centre Managers see their schedule read-only.
 - Attendance: managers save registers in the Attendance portal (`/manager/register/…`); the Super Admin corrects them on
   `/admin/attendance/…`. Saves go through the `save_attendance` database function. Every change is in the
   audit history.
