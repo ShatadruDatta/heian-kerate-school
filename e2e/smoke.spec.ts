@@ -60,15 +60,28 @@ test("staff sign-in has email, password and a reset link", async ({ page }) => {
   );
 });
 
-test("Attendance portal sign-in is for Centre Managers and its reset link leads back to it", async ({ page }) => {
+test("Attendance portal sign-in asks for the centre, then its password", async ({ page }) => {
   await page.goto("/attendance/login");
   await expect(page).toHaveTitle(/Attendance portal sign in/);
   await expect(page.getByRole("heading", { level: 1, name: "Attendance portal sign in" })).toBeVisible();
-  await expect(page.getByLabel("Email")).toBeVisible();
-  await expect(page.getByLabel("Password")).toBeVisible();
-  await page.getByRole("link", { name: "Forgot your password?" }).click();
-  await expect(page).toHaveURL(/\/staff\/forgot-password\?from=attendance$/);
-  await expect(page.getByRole("link", { name: "Back to sign in" })).toHaveAttribute("href", "/attendance/login");
+  await expect(page.getByLabel("Email")).toHaveCount(0);
+  const centre = page.getByLabel("Centre", { exact: true });
+  await expect(centre.locator("option:not([disabled])")).toHaveText(["Dum Dum", "Lake Town", "Salt Lake"]);
+  // Both are checked in the browser before anything is sent.
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByText("Choose your centre.", { exact: true })).toBeVisible();
+  await expect(page.getByText("Enter the centre password.", { exact: true })).toBeVisible();
+  await centre.selectOption({ label: "Dum Dum" });
+  await expect(page.getByLabel("Password for Dum Dum")).toBeVisible();
+  await expect(page.getByText("Hall 2, 41 Nagerbazar Road")).toBeVisible();
+});
+
+test("centre sign-in is checked on the server", async ({ request }) => {
+  const send = (data: unknown, headers: Record<string, string> = { "content-type": "application/json" }) =>
+    request.post("/api/attendance/sign-in", { headers, data });
+  expect((await send({ centre_id: "not-a-centre", password: "x" })).status()).toBe(422);
+  expect((await send({ centre_id: "00000000-0000-4000-8000-000000000000", password: "x" })).status()).toBe(404);
+  expect((await send("centre_id=1", { "content-type": "application/x-www-form-urlencoded" })).status()).toBe(415);
 });
 
 test("set-password checks the rules before calling the server", async ({ page }) => {

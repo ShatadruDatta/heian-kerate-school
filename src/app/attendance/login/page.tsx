@@ -2,18 +2,26 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { TextLink } from "@/components/dojo/actions";
 import { AuthShell } from "@/components/auth/auth-shell";
-import { StaffLoginForm } from "@/components/auth/staff-login-form";
+import { CentreLoginForm } from "@/components/auth/centre-login-form";
+import { Alert, AlertDescription } from "@/components/ui/alert";
+import { getWebsiteData } from "@/lib/data/public";
 
 export const metadata: Metadata = { title: "Attendance portal sign in" };
 
-/** Centre Managers' front door: after sign-in they land on today's batches at their centre (/manager). */
-export default function AttendanceLoginPage() {
+/**
+ * Centre Managers' front door: choose the centre, enter its password, and land on today's batches
+ * (/manager). The centres are the open ones the website lists.
+ */
+export default async function AttendanceLoginPage() {
+  const { centres, unavailable } = await getWebsiteData();
+  const choices = centres.map((c) => ({ id: c.id, name: c.name, area: c.address || c.city }));
+
   return (
     <AuthShell
       eyebrow="Attendance portal"
       title="Attendance portal sign in"
-      intro="For Centre Managers. Sign in to see today’s batches at your centre and take the register."
-      cardTitle="Sign in with your email"
+      intro="For Centre Managers. Choose your centre and enter its password to see today’s batches and take the register."
+      cardTitle="Choose your centre"
       footer={
         <div className="grid gap-1.5">
           <p>
@@ -25,9 +33,19 @@ export default function AttendanceLoginPage() {
         </div>
       }
     >
-      <Suspense>
-        <StaffLoginForm portal="attendance" />
-      </Suspense>
+      {unavailable || choices.length === 0 ? (
+        <Alert variant="destructive">
+          <AlertDescription>
+            {unavailable
+              ? "Centres can’t be loaded right now. Try again in a minute."
+              : "No centres are open yet. Ask the school office."}
+          </AlertDescription>
+        </Alert>
+      ) : (
+        <Suspense>
+          <CentreLoginForm centres={choices} />
+        </Suspense>
+      )}
     </AuthShell>
   );
 }

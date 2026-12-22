@@ -50,11 +50,11 @@ without the first. Never run it against production.
 The site has three sign-in pages, linked from the header and footer:
 
 - **Student portal** (`/login`): parents and students, mobile number and one-time code. Opens on `/portal`.
-- **Attendance portal** (`/attendance/login`): Centre Managers, email and password. Opens on today's batches at
-  their centre (`/manager`), where they take the register.
+- **Attendance portal** (`/attendance/login`): Centre Managers choose their centre and enter its password.
+  Opens on today's batches at their centre (`/manager`), where they take the register.
 - **Admin portal** (`/staff/login`): the Super Admin, email and password. Opens on `/admin`.
 
-Signing in at the wrong staff portal still works: each area sends the other role to its own portal.
+A Centre Manager who signs in at the Admin portal with their email is sent on to `/manager`.
 
 Demo sign-ins:
 
@@ -79,6 +79,13 @@ always `123456` and no SMS is sent. After the code, choose the child.
 - Centre Manager passwords: the Super Admin can set a new one from the Password column on Centres (or the
   manager's page). It's shown once to pass on; Supabase keeps only a hash, so nobody can see a password later.
   The column shows when each password was last set (`profiles.password_set_at`, kept by a database trigger).
+- Attendance portal sign-in (`/attendance/login`): a manager chooses their centre and types that password.
+  `POST /api/attendance/sign-in` tries it against the centre's active managers and signs in the one it
+  belongs to, so every register still shows who took it. Give each manager at a centre a different
+  password. The route signs in with the secret key and sends the visitor's IP in `sb-forwarded-for`, so
+  Supabase's sign-in limit (30 attempts per 5 minutes) applies to each visitor rather than to the server.
+  This needs "IP address forwarding" (`security_sb_forwarded_for_enabled`) on in the project's Auth
+  settings; it was turned on for the hosted project on 22 Dec 2026, and any new project needs it too.
 - Centres, batches and class times, Centre Managers, students and guardians.
 - Attendance: managers save registers in the Attendance portal (`/manager/register/…`); the Super Admin corrects them on
   `/admin/attendance/…`. Saves go through the `save_attendance` database function. Every change is in the

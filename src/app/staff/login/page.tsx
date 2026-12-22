@@ -25,7 +25,7 @@ export default function StaffLoginPage() {
       }
     >
       <Suspense>
-        <StaffLoginForm portal="admin" />
+        <StaffLoginForm />
       </Suspense>
     </AuthShell>
   );

@@ -50,7 +50,6 @@ function SetPasswordBody({ manager, onSaved }: { manager: Manager; onSaved: () =
   const [saved, setSaved] = useState(false);
   const [copy, setCopy] = useState<"idle" | "copied" | "failed">("idle");
   const first = manager.name.split(" ")[0];
-  const signInWith = manager.email ?? "their email";
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -77,7 +76,7 @@ function SetPasswordBody({ manager, onSaved }: { manager: Manager; onSaved: () =
       <>
         <DialogTitle>Password set</DialogTitle>
         <DialogDescription>
-          {first} can now sign in to the Attendance portal with {signInWith} and this password.
+          {first} can now sign in to the Attendance portal: choose their centre, then enter this password.
         </DialogDescription>
         <div className="flex items-center gap-3 rounded-md border border-washi bg-paper p-3">
           <output
@@ -108,8 +107,7 @@ function SetPasswordBody({ manager, onSaved }: { manager: Manager; onSaved: () =
       <div className="grid gap-1.5">
         <DialogTitle>Set password for {manager.name}</DialogTitle>
         <DialogDescription>
-          They sign in to the Attendance portal with {signInWith} and this password. Their current password stops
-          working.
+          They enter it after choosing their centre in the Attendance portal. Their current password stops working.
         </DialogDescription>
       </div>
       {error && !fieldErrors.password ? (

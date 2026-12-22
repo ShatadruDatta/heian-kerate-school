@@ -14,3 +14,9 @@ export const saveAttendanceSchema = z.object({
 });
 
 export type SaveAttendanceInput = z.input<typeof saveAttendanceSchema>;
+
+/** Attendance portal sign-in: the centre a manager picked and the password set for it. */
+export const centreSignInSchema = z.object({
+  centre_id: z.string({ error: "Choose your centre." }).pipe(z.uuid("Choose your centre.")),
+  password: z.string({ error: "Enter the centre password." }).min(1, "Enter the centre password.").max(200),
+});

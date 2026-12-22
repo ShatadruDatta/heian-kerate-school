@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { useState, type FormEvent, type ReactNode } from "react";
+import { useState, type FormEvent } from "react";
 import { TextField } from "@/components/form/field";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -14,36 +14,14 @@ const NOTICES: Record<string, string> = {
 };
 
 /**
- * The Admin portal (Super Admin) and the Attendance portal (Centre Managers) share this form. Each
- * opens on its own home page; an account that belongs in the other portal is sent there by the
- * area's access check, so signing in at the wrong one still works.
+ * Admin portal sign-in (Super Admin), with email and password. Centre Managers sign in on the
+ * Attendance portal by centre instead; if one signs in here, the admin area's access check sends
+ * them on to /manager.
  */
-const PORTALS: Record<StaffPortal, { home: string; reset: string; demo: ReactNode }> = {
-  admin: {
-    home: "/admin",
-    reset: "/staff/forgot-password",
-    demo: (
-      <>
-        Demo: <strong>admin@heian.example</strong> (Super Admin).
-      </>
-    ),
-  },
-  attendance: {
-    home: "/manager",
-    reset: "/staff/forgot-password?from=attendance",
-    demo: (
-      <>
-        Demo: <strong>s.sen@heian.example</strong> (Dum Dum), <strong>a.roy@heian.example</strong> (Lake Town) or{" "}
-        <strong>m.das@heian.example</strong> (Salt Lake).
-      </>
-    ),
-  },
-};
+const home = "/admin";
+const reset = "/staff/forgot-password";
 
-export type StaffPortal = "admin" | "attendance";
-
-export function StaffLoginForm({ portal }: { portal: StaffPortal }) {
-  const { home, reset, demo } = PORTALS[portal];
+export function StaffLoginForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [error, setError] = useState<string | null>(null);
@@ -101,7 +79,7 @@ export function StaffLoginForm({ portal }: { portal: StaffPortal }) {
       </Link>
       {process.env.NEXT_PUBLIC_DEMO_MODE === "true" ? (
         <p className="rounded-md border border-dashed border-ochre/60 bg-ochre-wash/50 p-3 text-sm text-ochre">
-          {demo} The password is DEMO_STAFF_PASSWORD in .env.local.
+          Demo: <strong>admin@heian.example</strong> (Super Admin). The password is DEMO_STAFF_PASSWORD in .env.local.
         </p>
       ) : null}
     </form>
