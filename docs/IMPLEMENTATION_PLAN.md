@@ -1,10 +1,10 @@
 # HEIAN KARATE SCHOOL: Phased Implementation Plan
 
-**Version:** 0.1 (draft for internal review) · **Date:** 17 December 2026
-**Based on:** SRS v1.1 (17 Dec 2026, including the handwritten client sheets dated 30–31 Dec 2022), Tech-Stack.docx, and the PlanModePrompt method
+**Version:** 0.2 (draft for internal review) · **Date:** 22 December 2026 (version 0.1: 17 December 2026)
+**Based on:** SRS v1.1 (17 Dec 2026, including the handwritten client sheets dated 30–31 Dec 2022), Tech-Stack.docx, the PlanModePrompt method, and the client's modification points (19 Dec 2026)
 **Estimates assume:** one experienced AI-assisted full-stack developer, as in SRS §12
 
-Items marked **ASSUMPTION** are working defaults that nobody has confirmed yet. Section 7 lists every business rule that still needs the client's approval.
+Items marked **ASSUMPTION** are working defaults that nobody has confirmed yet. Section 7 lists every business rule that still needs the client's approval. Section 11 lists what changed in this version.
 
 ---
 
@@ -25,6 +25,25 @@ Items marked **ASSUMPTION** are working defaults that nobody has confirmed yet. 
   - Whether WhatsApp is in launch scope (S1).
   - Admission approval and refunds for rejected applications (A3, F13).
   - Migrating existing students and their outstanding dues (A9).
+  - Centre Managers signing in with a centre password (L5).
+
+### 1.1 Status at 22 December 2026
+
+Development started on 17 December, ahead of the illustrative calendar in §5. Nothing is in production.
+
+- **Built, and running against a hosted Supabase development project:**
+  - Phase 1A: schema, row-level security, sign-in for all three portals, and the Super Admin's centres, batches and Centre Managers screens.
+  - Brought forward from 1D: the attendance register, saved registers and the Super Admin's corrections.
+  - Brought forward from 1B: the website gallery, with photo and video uploads.
+  - Brought forward from 1E: Excel, CSV and PDF export on Reports and on the students, invoices, receipts and overdue lists. The finance figures in them are still sample data.
+- **Designed, with sample data:** every other Phase 1 screen, including admissions, fees and payments, belts, events and news. Each is tagged "Sample data" on screen and saves nothing.
+- **Not started:**
+  - Phase 1B onwards (real admissions, Razorpay, billing) is on hold until the client has reviewed the demo.
+  - No provider is connected yet. Family sign-in uses Supabase test phone numbers. Twilio, Razorpay, Resend, WhatsApp and Sentry aren't set up.
+- **Environments:**
+  - There is one hosted Supabase project, used for development. The app runs locally against it.
+  - The separate staging and production environments in §3 aren't set up yet.
+  - CI (GitHub Actions) runs lint, type checks, unit tests, the build, the browser smoke tests and the pgTAP database tests.
 
 ---
 
@@ -37,6 +56,7 @@ Items marked **ASSUMPTION** are working defaults that nobody has confirmed yet. 
 | `HEIAN_KARATE_SCHOOL_SRS_V1.1.doc` | Functional scope, business rules, data model, API list and roadmap. The two handwritten client sheets in the appendix were checked against the SRS text. |
 | `Tech-Stack.docx` | The chosen stack. Where it differs from SRS §11, it wins. |
 | `PlanModePrompt-WebApplication.doc` | The copy in this folder is a macOS alias. The original is in `AI-Ecommerce-Project/AI-Ecommerce/`. Only its method was applied: assumptions are labelled, conflicts are flagged and the chosen stack is respected. Its e-commerce brief belongs to a different project and was ignored. |
+| `HKS- Modification_points` (19 Dec 2026) | The client's changes after the first design review: admission form fields, the Student portal, payment extracts and centre-wise attendance. All but one are built. The exception is the declaration wording, which still needs the client's clarification (A5). |
 
 ### 2.2 Conflicts and gaps
 
@@ -50,7 +70,7 @@ Items marked **ASSUMPTION** are working defaults that nobody has confirmed yet. 
 | 6 | The admission fee is collected before approval, but no rule says what happens to the money if an application is rejected. | Needs client approval (A3, F13). |
 | 7 | The roadmap has no item for migrating existing students, belts and outstanding dues. | Added to Phase 1E. Needs client approval (A9). |
 | 8 | Razorpay checks the merchant website (contact, terms, privacy and refund/cancellation pages) during live activation. | Policy pages go live on the production domain by week 5, ahead of the rest of the site. |
-| 9 | pdf-lib's built-in fonts can't draw the ₹ symbol. | Embed a Unicode font (with `@pdf-lib/fontkit`) in receipt PDFs. |
+| 9 | pdf-lib's built-in fonts can't draw the ₹ symbol. | Embed a Unicode font (with `@pdf-lib/fontkit`) in receipt PDFs. Report PDFs already do this (21 Dec), with Inter and Barlow Condensed. Embed fonts whole: pdf-lib's subsetting silently drops most letters, so check a rendered PDF, not just that the file opens. |
 | 10 | Supabase database backups don't include the contents of Storage files (Tech-Stack.docx also notes this). | A separate nightly copy of files to a client-owned store. The destination needs confirming (S5). |
 
 ---
@@ -59,23 +79,24 @@ Items marked **ASSUMPTION** are working defaults that nobody has confirmed yet. 
 
 | Area | Decision | Source |
 |---|---|---|
-| Application | One Next.js (App Router) + TypeScript app with Tailwind CSS and shadcn/ui. Route groups: public site, Student portal (`/portal`), Attendance portal (`/manager`, Centre Managers) and Admin portal (`/admin`, Super Admin), each with its own sign-in page. The attendance register is designed mobile-first. | Tech-Stack.docx |
+| Application | One Next.js (App Router) + TypeScript app with Tailwind CSS and shadcn/ui. Route groups: public site, Student portal (`/portal`), Attendance portal (`/manager`, Centre Managers) and Admin portal (`/admin`, Super Admin), each with its own sign-in page (`/login`, `/attendance/login`, `/staff/login`). The attendance register is designed mobile-first. | Tech-Stack.docx |
 | API | Next.js Route Handlers on Node.js, with Zod validation on every input. Modules in one deployment: admissions, students, centres & batches, attendance, belts, events, billing, payments, notifications, content, reports. | Tech-Stack.docx |
 | Database access | Supabase Postgres. Versioned SQL migrations (Supabase CLI) in git, generated TypeScript types, supabase-js. No ORM. | Decided 17 Dec |
-| Authorization | Row-level security (RLS) on every table, built on helper functions: is the user the Super Admin, do they manage this centre, are they a guardian of this student. Route handlers re-check the same rules. Finance tables accept no direct client writes: money changes go through Postgres functions that the server calls. | Tech-Stack.docx |
+| Authorization | Row-level security (RLS) on every table, built on helper functions: is the user the Super Admin, do they manage this centre, are they a guardian of this student. Route handlers re-check the same rules. Finance tables accept no direct client writes: money changes go through Postgres functions that the server calls. Only the Super Admin can create batches or change class times; RLS and the `save_batch` function both enforce it. | Tech-Stack.docx; batches decided 22 Dec (O6) |
 | Parent/student login | Supabase phone OTP sent through Twilio, then the parent picks the child. No DOB check (decided 19 Dec). One guardian number can hold several children. OTP rate limits apply, and CAPTCHA is added if abuse appears. | Decided 17 Dec; client approval L1 |
-| Staff login | Email + password for the Super Admin and Centre Managers. Accounts are created by invitation only. Strong password rules, login rate limits, a short admin session lifetime, and login events recorded in the audit log. | Decided 17 Dec |
+| Staff login | **Super Admin:** email + password on the Admin portal, with a password-reset link. **Centre Managers:** on the Attendance portal they choose their centre from a list and type the centre password. That password is the manager's own: the Super Admin sets it on the Centres page and sees it once, because Supabase keeps only a hash. The server tries it against each active manager at that centre, so every register still records who took it. Supabase's sign-in limit counts each visitor's IP separately; the server passes it on, which needs IP forwarding turned on in each Supabase project. Accounts are created by invitation only. Strong password rules, a short admin session lifetime, and login events recorded in the audit log. | Decided 17 Dec; Centre Manager sign-in changed 22 Dec at the client's request (L5) |
 | Money | Amounts are stored as integer paise. An issued invoice never changes; corrections are made as adjustments or reversals. Each student gets one monthly invoice per period (enforced by a unique key). Excess payments become a credit balance. | SRS §4–5 |
 | Online payments | Razorpay Standard Checkout. The server calculates the amount and creates the order. Before settling, it verifies the signature and confirms the payment was captured. Webhooks are authenticated and their event IDs stored, so a retried webhook can't settle twice. Online and cash allocation both lock the invoice rows, so they can't both settle the same invoice. | SRS + Tech-Stack.docx |
 | Receipts | Numbered PDF built with pdf-lib and an embedded Unicode font, generated only after a verified payment. Stored in a private bucket and served by short-lived signed links, including the link sent on WhatsApp. | Tech-Stack.docx |
 | Scheduled jobs | Supabase Cron calls protected Next.js route handlers (via `pg_net`) for billing and notification dispatch. The billing logic works out "today" in Asia/Kolkata itself, so it doesn't depend on the cron timezone. Every job is idempotent and logged. | **ASSUMPTION** (alternative: Supabase Edge Functions) |
 | Notifications | An outbox table in Postgres (channel, template, status, attempts, next retry, idempotency key). Resend for email, the Meta WhatsApp Cloud API with approved templates, and an in-app inbox. A failed message never undoes a payment. | Tech-Stack.docx |
-| Files | Private Supabase Storage buckets for photos, documents and receipts, plus a public bucket for website media. File type and size are checked on upload. All buckets are copied nightly to a separate client-owned store, and a restore is tested before launch. | Tech-Stack.docx; destination S5 |
+| Files | Private Supabase Storage buckets for photos, documents and receipts, plus a public bucket for website media. File type and size are checked on upload. All buckets are copied nightly to a separate client-owned store, and a restore is tested before launch. The website gallery (built 22 Dec) uses the public `gallery` bucket: photos as JPEG, PNG or WebP up to 10 MB, and videos as MP4 or WebM up to 50 MB (iPhone MOV files must be converted first). The browser uploads each file through a one-off signed link, and the server then checks the stored file's type and size. | Tech-Stack.docx; destination S5 |
+| Reports and exports | Excel (`write-excel-file`), CSV and PDF (pdf-lib) files, built on the server from the same data and filters as the screen, and downloaded. | Decided 21 Dec: PDF download, not email |
 | Hosting | Vercel Pro (Mumbai function region) and Supabase Pro (Mumbai region). Staging and production are separate: two Supabase projects and two Vercel environments. | Tech-Stack.docx |
 | Quality | Playwright end-to-end tests for critical flows. Vitest unit tests for the billing and penalty engine. RLS policy tests in pgTAP, run with the Supabase CLI. Sentry, with alerts on failed payments and failed billing jobs. CI on GitHub Actions. | Vitest and pgTAP are **ASSUMPTIONS** added to the stack |
 | Tenant readiness | `organization_id` on school-owned tables, with a single school at launch. Full multi-tenant SaaS is separate scope. | SRS §11 |
 
-Confirm and pin the current stable versions of Next.js, `@supabase/ssr`, `supabase-js`, `razorpay`, `pdf-lib` and Playwright when the project is scaffolded.
+Versions in use (locked in `package-lock.json`): Next.js 16.5.3, React 19.3, Tailwind CSS 4.3, `@supabase/ssr` 0.12, `supabase-js` 2.120, `pdf-lib` 1.17, Zod 4.6, Vitest 3.2 and Playwright 1.66. `razorpay` is added in Phase 1B. This Next.js release differs from older ones; for example, `middleware.ts` is now `src/proxy.ts`.
 
 ### 3.1 Additions to the SRS data model (§9)
 
@@ -86,6 +107,8 @@ Confirm and pin the current stable versions of Next.js, `@supabase/ssr`, `supaba
 - Credit balances: the unallocated portion of a payment, applied to future invoices.
 - `consent_records`: the exact version of the declaration and consent text each family accepted.
 - `import_batches`: traceability for migrated records.
+- `gallery_items`: one row per website photo or video (album, caption, file path, type and size), with the uploader's confirmation of photo consent. The files themselves are in the public `gallery` bucket. Built 22 Dec.
+- `profiles.password_set_at`: when each staff password was last set. A trigger keeps it up to date, and the Centres page shows it. Built 21 Dec.
 
 ---
 
@@ -94,27 +117,39 @@ Confirm and pin the current stable versions of Next.js, `@supabase/ssr`, `supaba
 ### Phase 1: launch
 
 - **Public website:**
-  - Home (banner, gallery slider, news feed), About/achievements, Centres & instructors, Gallery/news, Events (listing), Contact (enquiry form).
+  - Home (banner, gallery slider, news feed), About/achievements, Centres & instructors, a class timetable (filtered by centre, batch and day), Events (listing), Gallery (photos and videos, in the main menu after Events), News, Contact (enquiry form).
   - Terms, privacy and refund policy pages.
   - All content managed from the admin portal.
 - **Admissions:**
-  - Signup with OTP, then the full admission form, photo/document upload, declarations and guardian consent, and a fee review.
+  - Signup with OTP, then the full admission form (fields as changed by the client on 19 Dec: see A1 and A7), photo/document upload, declarations and guardian consent, and a fee review.
   - Razorpay checkout, with pending/failed/retry handling.
-  - Super Admin approval queue, then student ID, receipt, email and WhatsApp.
+  - Super Admin approval queue, then student ID, receipt, and confirmation by WhatsApp, plus email if the family gave an address.
 - **Parent/student portal:** dashboard, profile, centre and batch, fees (dues, penalties, checkout, frozen state), payment history and receipts, belt (current and history), events (past and upcoming), attendance history, notifications, help and logout. A switcher for families with several children.
-- **Attendance portal (Centre Managers):** its own sign-in page. It opens on the batches scheduled at the manager's centre that day; the manager picks a batch, marks each enrolled student Present or Absent and saves the register. Each record holds the student, centre, batch, session date, time and status. Also: saved registers, assigned students and the batch schedule.
+- **Attendance portal (Centre Managers):**
+  - Its own sign-in page, where the manager chooses their centre and types the centre password (L5).
+  - It opens on the batches scheduled at the manager's centre that day. The manager picks a batch, marks each enrolled student Present or Absent and saves the register. Each record holds the student, centre, batch, session date, time and status.
+  - Also:
+    - saved registers, filtered by batch and by the last 1 week or the last 1, 2 or 3 months;
+    - assigned students;
+    - the batch schedule, which is read-only because only the Super Admin changes class times (O6);
+    - grading results (O2).
 - **Billing and payments:**
   - Fee structures with effective dates.
   - The monthly invoice run, penalties, freeze/unfreeze, waivers, discounts and scholarships.
   - Online payment and offline payment (cash, bank transfer, offline UPI reference), refunds and reversals, receipts.
   - A daily check that Razorpay payments match the ledger.
 - **Admin portal:**
-  - Dashboard: centre comparison, belt-wise counts, new joiners, collections, outstanding fees, frozen accounts, online/offline split.
-  - Students: admissions; search and filter, edit, verify documents, transfer, suspend/reactivate, export.
-  - School setup: centres, Centre Managers, batches.
+  - Dashboard: centre comparison, belt-wise counts, new joiners, collections, outstanding fees, frozen accounts, online/offline split, with a month filter.
+  - Students: admissions; search and filter, edit, verify documents, transfer, suspend/reactivate, export. Search runs as you type, by student name, student ID, age, centre, batch, or guardian name or mobile.
+  - School setup:
+    - centres;
+    - Centre Managers, including setting each manager's password;
+    - batches and class times (Super Admin only, O6).
+  - Lists filter by centre and batch, and by month or period where that applies. Their summary tiles filter the list when clicked.
+  - Exports to Excel, CSV and PDF cover the students, invoices, receipts and overdue accounts lists. Receipts and invoices are the client's "payment details extract"; overdue accounts are the "payment pending extract".
   - Training: attendance review and corrections across all centres (the register itself is in the Attendance portal), basic belt management (configurable sequence, record promotions with history), basic events (create, publish, record participants and results).
   - Communication and content: notifications and announcements, website content.
-  - Administration: core reports, users and roles, settings, audit log.
+  - Administration: core reports, users and roles, settings, audit log, and the Super Admin's own profile (name and mobile number, both required, and a password change).
 - **Notifications:** email, WhatsApp and in-app for the SRS §8 triggers.
 - **Reports:**
   - Student status and admissions.
@@ -123,7 +158,8 @@ Confirm and pin the current stable versions of Next.js, `@supabase/ssr`, `supaba
   - Penalties charged and waived.
   - Online vs offline payments.
   - Frozen accounts, attendance, refunds and reversals.
-  - Export to CSV and Excel.
+  - Attendance is reported by centre, then by batch within each centre, between chosen From and To dates.
+  - Export to Excel, CSV and PDF, as downloads. PDF export moved here from Phase 2.
 - **Data migration** of existing students, guardians, belts, batches and opening balances.
 
 ### Phase 2: expansion
@@ -132,7 +168,7 @@ Confirm and pin the current stable versions of Next.js, `@supabase/ssr`, `supaba
 - Online tournament and event registration, with fees and capacity limits.
 - Achievements and certificates on the student dashboard.
 - Advanced analytics and trends.
-- Gateway settlement and bank reconciliation reports; PDF export of reports.
+- Gateway settlement and bank reconciliation reports.
 - Optional: attendance-based grading eligibility.
 
 ### Not planned (separate scope)
@@ -179,11 +215,12 @@ Hypercare runs in weeks 15–16, and Phase 2 runs in weeks 15–20 (starting at 
 ### Phase 1A: Foundation (weeks 2–4)
 
 - Migrations for: organizations, users and roles, staff–centre assignments, centres, batches, students, guardians, student–guardian links, enrolments, settings, audit logs.
-- Authentication: phone OTP (Twilio) for parents; email + password for staff; invitation flow for Centre Managers; sessions with `@supabase/ssr`; role-aware navigation. During development, Supabase test phone numbers avoid real SMS costs.
+- Authentication: phone OTP (Twilio) for parents; email + password for the Super Admin; centre + password for Centre Managers (since 22 Dec); manager accounts created by the Super Admin's invitation, after which the Super Admin can also set each manager's password; sessions with `@supabase/ssr`; role-aware navigation. During development, Supabase test phone numbers avoid real SMS costs.
 - RLS policies and helper functions, with pgTAP tests. For example: Centre Manager A can't see centre B, and a guardian sees only their own children.
 - The admin shell, plus create/edit screens for centres, batches (schedule, capacity, age/skill group) and Centre Manager assignments.
 - The audit log, the notification outbox and a skeleton dispatcher.
 - **M1:** staff can sign in on staging; the Super Admin manages centres, batches and managers; RLS tests pass in CI.
+- **Status (22 Dec):** built on the hosted development project. The "on staging" part of M1 waits until staging is set up.
 
 ### Phase 1B: Public site and admissions (weeks 4–6)
 
@@ -195,6 +232,7 @@ Hypercare runs in weeks 15–16, and Phase 2 runs in weeks 15–20 (starting at 
   - The Super Admin approval queue, then the student ID, a first version of the receipt and an email confirmation.
 - Contact/enquiry form with spam protection.
 - **M2:** on staging, an applicant completes admission and pays in Razorpay test mode; the Super Admin approves it and the student ID is issued. The policy pages are live.
+- **Status (22 Dec):** the gallery is already built, with uploads from the Admin portal (photos and videos). Every other 1B screen is designed with sample data. 1B starts after the client's demo review.
 
 ### Phase 1C: Billing and payments (weeks 6–9). Highest risk.
 
@@ -233,10 +271,11 @@ Hypercare runs in weeks 15–16, and Phase 2 runs in weeks 15–20 (starting at 
   - The reminder schedule: 1st, 10th, 14th, 16th, plus a notice when an account freezes.
   - Announcements and class cancellations.
 - **M4:** a Centre Manager marks a register on a phone; parents see dues, history, belts, events and attendance; approved WhatsApp templates are delivered from staging.
+- **Status (22 Dec):** the attendance register, saved registers, the correction window (O3) and the Super Admin's corrections are already built.
 
 ### Phase 1E: Reports, migration and UAT (weeks 11–13)
 
-- Admin dashboard figures and the Phase 1 reports, with filters and CSV/Excel export.
+- Admin dashboard figures and the Phase 1 reports, with filters and Excel, CSV and PDF export. The export is already built (21 Dec). Its finance figures switch from sample data to real ones once 1C is in.
 - Data migration:
   - An import template and a validation report.
   - Two rehearsals on staging.
@@ -341,26 +380,27 @@ Each item shows the **working ASSUMPTION** we'll build to unless the client deci
 
 | ID | Question | Working assumption |
 |---|---|---|
-| A1 | Exact registration fields, and which are mandatory | All SRS §2 fields. The mandatory list needs confirming. |
+| A1 | Exact registration fields, and which are mandatory | SRS §2 fields, as changed by the client on 19 Dec. School and class are removed; the family chooses a centre instead. Mandatory: blood group, the birth certificate or Aadhaar (now on the student step rather than with the medical documents), the guardian's mobile (which must be on WhatsApp) and an emergency contact (name and mobile). Email is optional. The rest of the mandatory list still needs confirming. |
 | A2 | Photo and document limits | Photo: JPEG/PNG up to 2 MB. Documents: PDF/JPEG/PNG up to 5 MB each, at most 3. |
 | A3 | Is admission approved manually, and by whom? | Yes, by the Super Admin, after a verified payment. Until then the application stays "pending approval". |
 | A4 | Student ID: when is it issued, and does the sequence restart each year? | Issued on approval, in the format HKS-YYYY-NNNNN. The sequence restarts each year. The ID never changes, even after a transfer. |
-| A5 | Wording of the declarations (school rules, medical fitness) and guardian consent | The client provides the final text. We store the version each family accepted. |
+| A5 | Wording of the declarations (school rules, medical fitness) and guardian consent | The client provides the final text. We store the version each family accepted. The client's 19 Dec list says the declarations must match the school's present form and marks this as needing clarification: still open. |
 | A6 | Students aged 18 or over | They log in with their own mobile number, and no guardian consent is needed. |
-| A7 | More than one guardian per child | Up to two guardian mobile numbers per child, each with portal access. |
+| A7 | More than one guardian per child | One guardian at admission, whose WhatsApp mobile is also the sign-in number. The client replaced the second guardian with an emergency contact (name and mobile, 19 Dec), who has no portal access. |
 | A8 | Full batches | They can't be selected at admission. No waitlist at launch. |
 | A9 | Existing students: what data exists, whether to keep existing IDs, and opening balances (needed by week 10) | The client fills in our import template. New HKS IDs are issued unless the school already uses IDs. Outstanding dues are imported as opening balances, confirmed by the Super Admin. |
 | A10 | Centre transfers when fees differ | The old centre's fee applies for the current month, the new centre's from the next invoice. History is kept. |
-| A11 | Consent to publish photos of children in the public gallery | A separate opt-in at admission. Admins publish photos only of students whose families opted in. |
+| A11 | Consent to publish photos of children in the public gallery | A separate opt-in at admission ("The school may publish photographs of the student", optional). Admins publish photos only of students whose families opted in. The gallery upload (built 22 Dec) won't accept a file until the Super Admin confirms that everyone shown has consent. |
 
 ### 7.3 Login and access: needed by week 2 (blocks Phase 1A)
 
 | ID | Question | Working assumption |
 |---|---|---|
 | L1 | The client asked for DOB + mobile login. We recommend an SMS OTP to the registered mobile, then the DOB to confirm the child, because DOB + mobile alone is easy to guess and the portal holds children's medical data. | OTP only: decided 19 Dec to drop the DOB check when choosing the child, so anyone who can receive SMS on the guardian's mobile sees the children's records. The school pays Twilio's SMS cost for each login. |
-| L2 | Staff accounts use email + password without MFA at launch (decided 17 Dec), while the Super Admin account controls all finances. | The client acknowledges this. MFA can be turned on later without rework. |
+| L2 | The Super Admin signs in with email + password and no MFA at launch (decided 17 Dec), and that account controls all finances. | The client acknowledges this. MFA can be turned on later without rework. |
 | L3 | Centre Managers' access to medical details | They see conditions, allergies and emergency contacts for students at their own centres, for safety. Only the Super Admin sees uploaded documents. |
 | L4 | Can one Centre Manager run several centres? | Yes (the SRS allows assigned centres). |
+| L5 | At the client's request (22 Dec), Centre Managers sign in by choosing their centre from a list and typing the centre password. The list is public, so the password is the only secret, and it opens that centre's registers and students' medical details (L3). | The client acknowledges this. Each manager has their own password, which the Super Admin sets and can replace at any time. Managers at the same centre should get different passwords. Sign-in attempts are limited for each visitor. |
 
 ### 7.4 Training operations: needed by week 8 (blocks Phase 1D)
 
@@ -371,12 +411,13 @@ Each item shows the **working ASSUMPTION** we'll build to unless the client deci
 | O3 | Correcting attendance after it's saved | The Centre Manager can edit it until the end of the next day (IST); after that only the Super Admin can. Every edit is audited. |
 | O4 | Class cancellation notices | A Centre Manager sends them for their own batches; the Super Admin can send them for any batch. |
 | O5 | Actual numbers of centres and students | Needed for sizing and dashboard design. The SRS figures (1,000 students, 10 centres) are only illustrative. |
+| O6 | Who changes batches and class times? | Decided 22 Dec: only the Super Admin, from the Admin portal. Centre Managers see their schedule read-only and ask the office for changes. |
 
 ### 7.5 Scope and commercial: needed by week 2
 
 | ID | Question | Working assumption |
 |---|---|---|
-| S1 | Is WhatsApp in launch scope? (SRS §12 says Phase 2, but the client's notes require it.) | Yes, Phase 1. If Meta approval is late, launch with email and in-app notifications and switch WhatsApp on later. |
+| S1 | Is WhatsApp in launch scope? (SRS §12 says Phase 2, but the client's notes require it.) | Yes, Phase 1. If Meta approval is late, launch with email and in-app notifications and switch WhatsApp on later. Since 19 Dec the admission form requires a WhatsApp number and makes email optional. Until WhatsApp is live, families who gave no email get in-app notices only. |
 | S2 | Which event features are in launch scope? | Phase 1: event listings and recorded results. Phase 2: online registration and event fees. |
 | S3 | Single school or SaaS? | Single school, with a tenant-ready schema. SaaS is separate scope. |
 | S4 | Who owns the accounts and pays the running costs (domain, Vercel, Supabase, Razorpay, Meta, Twilio, Resend, Sentry)? | The client owns every account and pays for usage. Vexana has team access. |
@@ -392,10 +433,11 @@ Each item shows the **working ASSUMPTION** we'll build to unless the client deci
 |---|---|---|
 | Fee rules are signed late, or change after week 6 | Billing rework; the launch slips | A sign-off gate before 1C. Penalty slabs live in a config table. The simulator turns the approved examples into automated tests. |
 | Razorpay live activation is delayed | No online payments at launch | Policy pages live by week 5 and KYC started in week 1. Fallback: launch with offline payments only. |
-| Meta business verification is delayed or templates are rejected | No WhatsApp at launch | Templates submitted in week 6. Email and in-app notifications work regardless. |
+| Meta business verification is delayed or templates are rejected | No WhatsApp at launch | Templates submitted in week 6. Email and in-app notifications work regardless, but email reaches only the families who gave an address (S1). |
 | Twilio's Indian SMS registration is delayed | Parents can't log in on production | Started in week 1, with India requirements confirmed in Phase 0. Contingency: send OTPs over WhatsApp through Supabase's Send SMS hook. |
 | Existing data is incomplete or inconsistent | Wrong dues on day one | Template issued early, a validation report, two rehearsals, and the Super Admin confirms opening balances. |
 | A staff password is phished (no MFA) | Full access to finance and children's data | Strong password rules, rate limits, short sessions, an audit log, and alerts on unusual finance actions. MFA can be switched on. |
+| A centre password is guessed or shared (L5) | Someone opens that centre's registers and students' medical details | Sign-in attempts are limited for each visitor. Each manager has their own password, set by the Super Admin and replaceable at once. Deactivated managers can't sign in, and every register records who saved it. |
 | Payment edge cases (duplicate callbacks, late webhooks, cash and online at once) | An invoice settled twice, or a missing receipt | Idempotency keys, row locks, a reconciliation job, and the M3 test matrix. |
 | Long jobs on Vercel functions | Billing or notification batches time out | Billing runs inside Postgres functions; notifications are sent in small batches. |
 | Storage files aren't in Supabase backups | Lost photos, documents or receipts | A separate nightly copy, with a restore test before launch. |
@@ -415,6 +457,7 @@ Each item shows the **working ASSUMPTION** we'll build to unless the client deci
   - A Centre Manager can't read another centre's students or attendance.
   - A guardian can't read another family's child.
   - Centre Managers can't reach any finance data or endpoint.
+  - Centre Managers can't create or change batches or class times.
 - **Receipts:** every paid receipt has a unique number and correct amounts, and both the parent and the Super Admin can download it.
 - **Restore:** the database and files have been restored into a fresh project.
 - **Playwright** covers: admission and payment, parent login and fee payment, offline payment, the attendance register on a mobile screen, and admission approval.
@@ -426,7 +469,58 @@ Each item shows the **working ASSUMPTION** we'll build to unless the client deci
 ## 10. Next steps
 
 1. Review this plan internally and confirm the §3 ASSUMPTIONS: Next.js routes for scheduled jobs, Vitest, pgTAP.
-2. Update the SRS to v1.2: replace §11 with the agreed stack, add the decisions from §2.2, and move WhatsApp into Phase 1.
-3. Send §7 to the client as the approval list and book a walkthrough.
+2. Update the SRS to v1.2: replace the SRS's §11 with the agreed stack, add the decisions from this plan's §2.2 and §11, and move WhatsApp into Phase 1.
+3. Send §7 to the client as the approval list and book a walkthrough. The new items are A1, A5 (the declarations question), A7, L5 and O6.
 4. Ask the client to start Razorpay, Meta WhatsApp and Twilio onboarding, and to share domain/DNS access.
-5. Once the plan is approved, scaffold the repository and start the Phase 0 development setup.
+5. ~~Once the plan is approved, scaffold the repository and start the Phase 0 development setup.~~ Done: Phase 1A is built (§1.1).
+6. The client reviews the demo. Phase 1B starts after that review.
+7. Set up staging (a second Supabase project with IP forwarding turned on, and a Vercel environment), so that M1 can be met as written.
+
+---
+
+## 11. Changes in version 0.2 (22 December 2026)
+
+### From the client's modification points (19 Dec)
+
+- **Admission form (A1, A7):**
+  - School and class are removed; the family chooses a centre.
+  - Blood group is mandatory.
+  - The guardian's mobile must be a WhatsApp number.
+  - The second guardian is replaced by an emergency contact, with name and mobile both mandatory.
+  - The emergency contact moved out of the medical step.
+  - The birth certificate or Aadhaar moved to the student step.
+  - The pay button reads "Proceed to pay" followed by the fee (₹1,500 in the sample data), and the declarations no longer repeat on the review step.
+  - The confirmation screen says the application is sent by WhatsApp, and by email if one was given.
+- **Declarations (A5):** they must match the school's present form. The client still has to clarify the wording.
+- **Student portal:**
+  - The parent portal is now the Student portal.
+  - The date-of-birth check when choosing a child is removed (L1).
+  - Still open: "My Child → Student Profile". The page's main section is titled "Student profile", but the menu and page title still say "My child".
+- **Payment extracts:** Excel, CSV and PDF export on receipts and invoices (payment details) and on overdue accounts (payment pending) (§4).
+- **Centre-wise attendance:**
+  - Centre Managers have a separate Attendance portal, with its own sign-in (§4).
+  - Since 22 Dec, managers sign in with their centre and a password (§3, L5).
+
+### From the demo review (19–22 Dec)
+
+- **Centre Manager passwords:** the Super Admin sets each manager's password from the Centres page and sees it once. The page shows when each password was last set (§3, §3.1).
+- **Batches and class times:** only the Super Admin changes them. The Attendance portal's batch schedule is read-only (§3, O6).
+- **Website gallery:** built early. It has its own menu item after Events, and the Super Admin uploads photos and videos with a photo-consent check (§3, §3.1, A11).
+- **Reports:**
+  - Attendance is shown by centre, then batch, between chosen From and To dates.
+  - Reports download as Excel, CSV or PDF, so PDF export moved from Phase 2 to Phase 1 (§4).
+  - The client also asked about emailing a PDF and chose download for now. Email can follow once Resend is set up.
+- **Filters and search:**
+  - Lists filter by centre, batch and month or period, and summary tiles filter the list when clicked.
+  - Student search runs as you type.
+  - The dashboard has a month filter.
+  - Saved registers filter by the last 1 week or the last 1, 2 or 3 months (§4).
+- **Super Admin profile:** name and mobile number, both required, plus a password change (§4).
+- **Public class timetable:** filters by centre, batch and day (§4).
+
+### Other updates
+
+- Added the status at 22 Dec (§1.1) and status notes under 1A, 1B, 1D and 1E (§5).
+- Recorded the library versions in use (§3).
+- Added the report-PDF font finding (§2.2, item 9).
+- Added the centre-password risk (§8) and a Phase 1 acceptance check that Centre Managers can't change batches (§9).
