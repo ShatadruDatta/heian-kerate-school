@@ -10,6 +10,7 @@ export default function StaffLoginPage() {
   return (
     <AuthShell
       eyebrow="Admin portal"
+      portal="admin"
       title="Admin portal sign in"
       intro="For the Super Admin: students, fees, admissions and attendance across every centre."
       cardTitle="Sign in with your email"

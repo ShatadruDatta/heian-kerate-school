@@ -19,6 +19,7 @@ export default async function AttendanceLoginPage() {
   return (
     <AuthShell
       eyebrow="Attendance portal"
+      portal="attendance"
       title="Attendance portal sign in"
       intro="For Centre Managers. Choose your centre and enter its password to see today’s batches and take the register."
       cardTitle="Choose your centre"
