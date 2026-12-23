@@ -3,7 +3,10 @@
 import Form from "next/form";
 import { LoaderCircle, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
+import { Popover } from "radix-ui";
 import { useEffect, useRef, useState, useTransition, type ReactNode } from "react";
+import { flushSync } from "react-dom";
+import { monthName, monthsLabel } from "@/lib/dates";
 import { cn } from "@/lib/utils";
 
 /**
@@ -115,5 +118,122 @@ export function FilterSearch({ name = "q", label, value, placeholder }: { name?:
         className="h-10 w-full rounded-md border border-washi bg-ivory pr-3 pl-9 text-sm text-ink placeholder:text-warm/80 hover:border-ink"
       />
     </label>
+  );
+}
+
+/**
+ * Several months, sent as repeated `?month=` values. The button opens a list of `months`; nothing
+ * changes until Apply, and closing the list without applying forgets the ticks. The applied months
+ * travel as hidden inputs, so the other filters in the bar keep them when they submit the form.
+ * The list renders inside the form (no portal), so Apply can submit it.
+ */
+export function FilterMonths({
+  name = "month",
+  label = "Months",
+  months,
+  value,
+}: {
+  name?: string;
+  label?: string;
+  /** The months to choose from, in order, such as January to December of this year. */
+  months: readonly string[];
+  /** The months shown now: at least one. */
+  value: readonly string[];
+}) {
+  // Re-synced when `value` changes, as in FilterSelect: a link elsewhere can change the months.
+  const [applied, setApplied] = useState(value);
+  const [shown, setShown] = useState(value.join(","));
+  if (shown !== value.join(",")) {
+    setShown(value.join(","));
+    setApplied(value);
+  }
+  const [open, setOpen] = useState(false);
+  const [ticked, setTicked] = useState(value);
+  const year = months[0]?.slice(0, 4);
+
+  const toggle = (month: string) =>
+    setTicked((current) => months.filter((m) => (m === month ? !current.includes(m) : current.includes(m))));
+
+  function apply(form: HTMLFormElement | null) {
+    // The hidden inputs must hold the new months before the form is read.
+    flushSync(() => {
+      setApplied(ticked);
+      setOpen(false);
+    });
+    form?.requestSubmit();
+  }
+
+  return (
+    <>
+      {applied.map((month) => (
+        <input key={month} type="hidden" name={name} value={month} />
+      ))}
+      <Popover.Root
+        open={open}
+        onOpenChange={(next) => {
+          setOpen(next);
+          if (next) setTicked(applied);
+        }}
+      >
+        <Popover.Trigger className="relative h-10 rounded-md border border-washi bg-ivory py-0 pr-8 pl-3 text-left text-sm font-semibold text-ink hover:border-ink data-[state=open]:border-ink">
+          <span className="sr-only">{label}: </span>
+          {monthsLabel(applied, { short: true })}
+          <span aria-hidden className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-[10px] text-warm">
+            ▼
+          </span>
+        </Popover.Trigger>
+        <Popover.Content
+          align="start"
+          sideOffset={6}
+          collisionPadding={12}
+          className="z-50 w-[min(19rem,calc(100vw-24px))] rounded-lg border border-washi bg-ivory p-3 shadow-[0_12px_32px_rgba(32,30,27,0.14)]"
+        >
+          <fieldset>
+            <legend className="mb-2 text-sm font-bold text-ink">
+              {label}
+              {year ? ` in ${year}` : ""}
+            </legend>
+            <div className="grid grid-cols-3 gap-1">
+              {months.map((month) => (
+                <label
+                  key={month}
+                  className="flex h-9 cursor-pointer items-center gap-2 rounded-md px-2 text-sm font-semibold text-ink hover:bg-paper has-checked:bg-sand"
+                >
+                  <input
+                    type="checkbox"
+                    checked={ticked.includes(month)}
+                    onChange={() => toggle(month)}
+                    aria-label={`${monthName(month)} ${month.slice(0, 4)}`}
+                    className="size-4 accent-vermilion"
+                  />
+                  {monthName(month).slice(0, 3)}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <div className="mt-3 flex items-center gap-3 border-t border-washi pt-3">
+            <button type="button" onClick={() => setTicked(months)} className="text-sm font-bold text-vermilion hover:underline">
+              Select all
+            </button>
+            <button type="button" onClick={() => setTicked([])} className="text-sm font-bold text-vermilion hover:underline">
+              Clear
+            </button>
+            <button
+              type="button"
+              disabled={ticked.length === 0}
+              onClick={(event) => apply(event.currentTarget.form)}
+              className="ml-auto h-9 rounded-md bg-ink px-3.5 text-sm font-bold text-ivory hover:bg-ink/85 disabled:cursor-not-allowed disabled:opacity-40"
+            >
+              Apply
+            </button>
+          </div>
+          {ticked.length === 0 ? (
+            <p className="mt-2 text-xs text-warm" role="status">
+              Choose at least one month.
+            </p>
+          ) : null}
+        </Popover.Content>
+      </Popover.Root>
+    </>
   );
 }

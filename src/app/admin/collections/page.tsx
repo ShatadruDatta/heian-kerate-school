@@ -3,12 +3,12 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ButtonLink } from "@/components/dojo/actions";
 import { PageSkeleton, Section, Stat, StatGrid } from "@/components/dojo/blocks";
-import { FilterBar, FilterSelect } from "@/components/dojo/filters";
+import { FilterBar, FilterMonths, FilterSelect } from "@/components/dojo/filters";
 import { PageHead } from "@/components/dojo/page-head";
 import { DataTable } from "@/components/dojo/table";
 import { centreAndBatch } from "@/lib/centre-batch-filter";
 import { getAdminScope, listLedgers, listSchoolBatches } from "@/lib/data/school";
-import { dateLabel, monthLabel, monthsOfYear, shortMonthLabel } from "@/lib/dates";
+import { chosenMonths, dateLabel, monthsLabel, monthsOfYear, shortMonthLabel } from "@/lib/dates";
 import { isOnline, paymentsFor, pendingOfflinePayments } from "@/lib/demo/finance";
 import { formatINR } from "@/lib/format";
 
@@ -22,12 +22,13 @@ async function Collections({ searchParams }: { searchParams: PageProps<"/admin/c
   const ledgers = all.filter(
     (l) => (!centre || l.student.centreCode?.toLowerCase() === centre) && (!batch || l.student.batchId === batch.id),
   );
-  // January to December of this year; the current month unless another is chosen.
+  // January to December of this year; one or several (?month= repeated), the current month by default.
   const months = monthsOfYear(today.slice(0, 4));
-  const month = months.find((m) => m === pick("month")) ?? today.slice(0, 7);
+  const chosen = chosenMonths(query.month, months, today.slice(0, 7));
+  const period = monthsLabel(chosen);
   const payments = paymentsFor(ledgers);
-  const thisMonth = payments.filter((p) => p.paidOn?.startsWith(month));
-  const online = thisMonth.filter((p) => isOnline(p.channel));
+  const inPeriod = payments.filter((p) => chosen.some((month) => p.paidOn?.startsWith(month)));
+  const online = inPeriod.filter((p) => isOnline(p.channel));
   const pending = pendingOfflinePayments(ledgers, today);
   const sum = (list: { total: number }[]) => list.reduce((n, p) => n + p.total, 0);
 
@@ -36,13 +37,13 @@ async function Collections({ searchParams }: { searchParams: PageProps<"/admin/c
       <FilterBar action="/admin/collections">
         <FilterSelect name="centre" label="Centre" allLabel="All centres" value={centre} options={centres.map((c) => ({ value: c.code.toLowerCase(), label: c.name }))} />
         <FilterSelect name="batch" label="Batch" allLabel="All batches" value={batch?.id} options={batchOptions} />
-        <FilterSelect name="month" label="Month" value={month} options={months.map((m) => ({ value: m, label: monthLabel(m) }))} />
+        <FilterMonths months={months} value={chosen} />
       </FilterBar>
       <StatGrid>
-        <Stat label={`Collected, ${monthLabel(month)}`} value={formatINR(sum(thisMonth))} note={`${thisMonth.length} payments`} />
+        <Stat label={`Total collections, ${period}`} value={formatINR(sum(inPeriod))} note={`${inPeriod.length} payments`} />
         <Stat label="Online (Razorpay)" value={formatINR(sum(online))} note={`${online.length} payments · settles in 2 days`} />
-        <Stat label="Cash and UPI at centres" value={formatINR(sum(thisMonth) - sum(online))} note={`${thisMonth.length - online.length} payments`} />
-        <Stat label="Waiting for you" value={String(pending.length)} tone={pending.length ? "warn" : "good"} note="Offline payments to confirm" />
+        <Stat label="Cash and UPI at centres" value={formatINR(sum(inPeriod) - sum(online))} note={`${inPeriod.length - online.length} payments`} />
+        <Stat label="Waiting for review" value={String(pending.length)} tone={pending.length ? "warn" : "good"} note="Offline payments to confirm" />
       </StatGrid>
 
       <Section
@@ -74,15 +75,15 @@ async function Collections({ searchParams }: { searchParams: PageProps<"/admin/c
       </Section>
 
       <Section
-        title={`Payments in ${monthLabel(month)}`}
+        title={`Payments in ${period}`}
         className="mt-5"
         flush
         actions={<ButtonLink href="/admin/payments/record" size="sm">Record offline payment</ButtonLink>}
       >
         <DataTable
-          rows={thisMonth.slice(0, 12)}
+          rows={inPeriod.slice(0, 12)}
           rowKey={(p) => p.receipt ?? p.number}
-          empty={<p className="pb-3 text-warm">No payments in {monthLabel(month)}.</p>}
+          empty={<p className="pb-3 text-warm">No payments in {period}.</p>}
           columns={[
             {
               header: "Receipt",
@@ -101,9 +102,9 @@ async function Collections({ searchParams }: { searchParams: PageProps<"/admin/c
             { header: "Amount", cell: (p) => formatINR(p.total), align: "right" },
           ]}
         />
-        {thisMonth.length > 12 ? (
+        {inPeriod.length > 12 ? (
           <p className="border-t border-washi px-4 pt-4 text-sm sm:px-[22px]">
-            Showing the latest 12 of {thisMonth.length}.{" "}
+            Showing the latest 12 of {inPeriod.length}.{" "}
             <Link href="/admin/receipts" className="font-bold text-vermilion hover:underline">
               All receipts
             </Link>

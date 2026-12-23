@@ -108,6 +108,45 @@ export const shortMonthLabel = (month: string) => `${MONTHS[Number(month.slice(5
 /** "2026-12" -> "December" */
 export const monthName = (month: string) => MONTHS[Number(month.slice(5, 7)) - 1];
 
+/** "2026-12" -> "2027-01" */
+function nextMonth(month: string): string {
+  const year = Number(month.slice(0, 4));
+  const index = Number(month.slice(5, 7));
+  return index === 12 ? `${year + 1}-01` : `${year}-${String(index + 1).padStart(2, "0")}`;
+}
+
+/**
+ * The months asked for in a `?month=` parameter, given once or repeated, kept to `allowed` and in
+ * its order. `fallback` (usually this month) when none of them is valid.
+ */
+export function chosenMonths(value: unknown, allowed: readonly string[], fallback: string): string[] {
+  const asked = new Set((Array.isArray(value) ? value : [value]).filter((v): v is string => typeof v === "string"));
+  const months = allowed.filter((month) => asked.has(month));
+  return months.length ? months : [fallback];
+}
+
+/**
+ * Several months in words: "December 2026"; "October–December 2026" when they run on; "Jan, Mar and
+ * Dec 2026" when they don't. `short` is for a filter button: "Oct–Dec 2026", "Jan, Mar, Dec 2026",
+ * or "5 months in 2026" once a list would be too long.
+ */
+export function monthsLabel(months: readonly string[], { short = false }: { short?: boolean } = {}): string {
+  const list = [...new Set(months)].sort();
+  if (list.length <= 1) return list[0] ? monthLabel(list[0]) : "";
+  const first = list[0];
+  const last = list[list.length - 1];
+  const year = first.slice(0, 4);
+  const oneYear = year === last.slice(0, 4);
+  const name = (month: string) => (short ? monthName(month).slice(0, 3) : monthName(month));
+  if (list.every((month, i) => i === 0 || month === nextMonth(list[i - 1]))) {
+    return oneYear ? `${name(first)}–${name(last)} ${year}` : `${name(first)} ${year}–${name(last)} ${last.slice(0, 4)}`;
+  }
+  if (short && list.length > 3) return oneYear ? `${list.length} months in ${year}` : `${list.length} months`;
+  const names = list.map((month) => (oneYear ? monthName(month).slice(0, 3) : shortMonthLabel(month)));
+  const joined = short ? names.join(", ") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
+  return oneYear ? `${joined} ${year}` : joined;
+}
+
 /** Timestamps from Postgres, shown in IST: "17 Dec 2026, 18:12". */
 export function timestampLabel(value: string | null | undefined): string {
   if (!value) return "—";
