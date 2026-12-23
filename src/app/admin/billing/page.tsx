@@ -1,20 +1,17 @@
 import type { Metadata } from "next";
-import { ButtonLink } from "@/components/dojo/actions";
 import { Facts, Section } from "@/components/dojo/blocks";
 import { PageHead } from "@/components/dojo/page-head";
 import { Pill } from "@/components/dojo/pill";
 import { DataTable } from "@/components/dojo/table";
-import { dateLabel, shortMonthLabel } from "@/lib/dates";
-import { ADJUSTMENTS, PENALTY_SLABS, REFUNDS } from "@/lib/demo/finance";
+import { PENALTY_SLABS } from "@/lib/demo/finance";
 import { formatINR } from "@/lib/format";
 
 export const metadata: Metadata = { title: "Billing and penalties" };
 
+// The client removed the 1st (invoice issued) and 16th (overdue notice) messages on 23 Dec 2026.
 const REMINDERS = [
-  { day: "1st", what: "Invoice issued", channel: "Email and portal" },
-  { day: "10th", what: "Fee reminder", channel: "Email" },
-  { day: "14th", what: "Final reminder", channel: "WhatsApp" },
-  { day: "16th", what: "Overdue notice, late fee added", channel: "SMS" },
+  { day: "10th", what: "Fee reminder", channel: "Email & WhatsApp" },
+  { day: "14th", what: "Final reminder", channel: "Email & WhatsApp" },
 ];
 
 export default function BillingPage() {
@@ -36,8 +33,8 @@ export default function BillingPage() {
         <Section title="Monthly cycle">
           <Facts
             items={[
-              { label: "Invoices issued", value: "1st of the month, 07:00" },
-              { label: "Due date", value: "15th of the month" },
+              { label: "Invoices issued", value: "1st of the month, 00:00 hrs" },
+              { label: "Due date", value: "15th of the month, 23:59 hrs" },
               { label: "Late fee applied", value: "16th, on the newest open invoice" },
               { label: "Account frozen", value: "After 3 missed months" },
             ]}
@@ -54,36 +51,6 @@ export default function BillingPage() {
           </ul>
         </Section>
       </div>
-
-      <Section title="Adjustments" className="mt-5" flush actions={<ButtonLink href="/admin/adjustments/new" size="sm">New adjustment</ButtonLink>}>
-        <DataTable
-          rows={ADJUSTMENTS}
-          rowKey={(a) => a.id}
-          columns={[
-            { header: "ID", cell: (a) => a.id },
-            { header: "Student", cell: (a) => a.student },
-            { header: "Type", cell: (a) => a.kind, hide: "sm" },
-            { header: "Month", cell: (a) => shortMonthLabel(a.period), hide: "md" },
-            { header: "Reason", cell: (a) => a.reason, hide: "lg" },
-            { header: "Amount", cell: (a) => (a.amount < 0 ? `−${formatINR(-a.amount)}` : formatINR(a.amount)), align: "right" },
-          ]}
-        />
-      </Section>
-
-      <Section title="Refunds and reversals" className="mt-5" flush actions={<ButtonLink href="/admin/refunds/new" size="sm" variant="outline">New refund</ButtonLink>}>
-        <DataTable
-          rows={REFUNDS}
-          rowKey={(r) => r.id}
-          columns={[
-            { header: "ID", cell: (r) => r.id },
-            { header: "Student", cell: (r) => r.student },
-            { header: "Receipt", cell: (r) => r.receipt, hide: "md" },
-            { header: "Requested", cell: (r) => dateLabel(r.requestedOn), hide: "lg" },
-            { header: "Amount", cell: (r) => formatINR(r.amount), align: "right" },
-            { header: "Status", cell: (r) => <Pill tone={r.status === "Refunded" ? "good" : "warn"}>{r.status}</Pill> },
-          ]}
-        />
-      </Section>
     </>
   );
 }

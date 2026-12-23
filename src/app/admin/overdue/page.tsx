@@ -75,7 +75,7 @@ async function Overdue({ searchParams }: { searchParams: PageProps<"/admin/overd
           {...tile(frozen)}
         />
       </StatGrid>
-      <Section title="Accounts" className="mt-5" flush actions={<ButtonLink href="/admin/notifications/compose?template=overdue" size="sm" variant="outline">Send reminders</ButtonLink>}>
+      <Section title="Accounts" className="mt-5" flush>
         <DataTable
           rows={rows}
           rowKey={(l) => l.student.id}
