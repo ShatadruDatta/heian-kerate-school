@@ -1,6 +1,6 @@
 # HEIAN KARATE SCHOOL: Phased Implementation Plan
 
-**Version:** 0.2 (draft for internal review) · **Date:** 22 December 2026 (version 0.1: 17 December 2026)
+**Version:** 0.2 (draft for internal review) · **Date:** 23 December 2026 (version 0.1: 17 December 2026)
 **Based on:** SRS v1.1 (17 Dec 2026, including the handwritten client sheets dated 30–31 Dec 2022), Tech-Stack.docx, the PlanModePrompt method, and the client's modification points (19 Dec 2026)
 **Estimates assume:** one experienced AI-assisted full-stack developer, as in SRS §12
 
@@ -84,7 +84,7 @@ Development started on 17 December, ahead of the illustrative calendar in §5. N
 | Database access | Supabase Postgres. Versioned SQL migrations (Supabase CLI) in git, generated TypeScript types, supabase-js. No ORM. | Decided 17 Dec |
 | Authorization | Row-level security (RLS) on every table, built on helper functions: is the user the Super Admin, do they manage this centre, are they a guardian of this student. Route handlers re-check the same rules. Finance tables accept no direct client writes: money changes go through Postgres functions that the server calls. Only the Super Admin can create batches or change class times; RLS and the `save_batch` function both enforce it. | Tech-Stack.docx; batches decided 22 Dec (O6) |
 | Parent/student login | Supabase phone OTP sent through Twilio, then the parent picks the child. No DOB check (decided 19 Dec). One guardian number can hold several children. OTP rate limits apply, and CAPTCHA is added if abuse appears. | Decided 17 Dec; client approval L1 |
-| Staff login | **Super Admin:** email + password on the Admin portal, with a password-reset link. **Centre Managers:** on the Attendance portal they choose their centre from a list and type the centre password. That password is the manager's own: the Super Admin sets it on the Centres page and sees it once, because Supabase keeps only a hash. The server tries it against each active manager at that centre, so every register still records who took it. Supabase's sign-in limit counts each visitor's IP separately; the server passes it on, which needs IP forwarding turned on in each Supabase project. Accounts are created by invitation only. Strong password rules, a short admin session lifetime, and login events recorded in the audit log. | Decided 17 Dec; Centre Manager sign-in changed 22 Dec at the client's request (L5) |
+| Staff login | **Super Admin:** email + password on the Admin portal, with a password-reset link. **Centre Managers:** on the Attendance portal they choose their centre from a list and type the centre password. That password is the manager's own: the Super Admin sets it on the Centres page and sees it once, because Supabase keeps only a hash. The server tries it against each active manager at that centre, so every register still records who took it. Supabase's sign-in limit counts each visitor's IP separately; the server passes it on, which needs IP forwarding turned on in each Supabase project. Accounts are created by invitation only. The Super Admin's password needs at least 12 characters with upper- and lower-case letters and a number, checked by the app. Centre passwords are 6 to 20 characters of any kind (client, 23 Dec), so Supabase's own password policy is set to a minimum of 6 with no required characters. A short admin session lifetime, and login events recorded in the audit log. | Decided 17 Dec; Centre Manager sign-in changed 22 Dec at the client's request (L5) |
 | Money | Amounts are stored as integer paise. An issued invoice never changes; corrections are made as adjustments or reversals. Each student gets one monthly invoice per period (enforced by a unique key). Excess payments become a credit balance. | SRS §4–5 |
 | Online payments | Razorpay Standard Checkout. The server calculates the amount and creates the order. Before settling, it verifies the signature and confirms the payment was captured. Webhooks are authenticated and their event IDs stored, so a retried webhook can't settle twice. Online and cash allocation both lock the invoice rows, so they can't both settle the same invoice. | SRS + Tech-Stack.docx |
 | Receipts | Numbered PDF built with pdf-lib and an embedded Unicode font, generated only after a verified payment. Stored in a private bucket and served by short-lived signed links, including the link sent on WhatsApp. | Tech-Stack.docx |
@@ -127,16 +127,16 @@ Versions in use (locked in `package-lock.json`): Next.js 16.5.3, React 19.3, Tai
 - **Parent/student portal:** dashboard, profile, centre and batch, fees (dues, penalties, checkout, frozen state), payment history and receipts, belt (current and history), events (past and upcoming), attendance history, notifications, help and logout. A switcher for families with several children.
 - **Attendance portal (Centre Managers):**
   - Its own sign-in page, where the manager chooses their centre and types the centre password (L5).
-  - It opens on the batches scheduled at the manager's centre that day. The manager picks a batch, marks each enrolled student Present or Absent and saves the register. Each record holds the student, centre, batch, session date, time and status.
+  - It opens on **Class Attendance**: the batches scheduled at the manager's centre that day. The manager picks a batch, marks each enrolled student Present or Absent and saves the register. Each record holds the student, centre, batch, session date, time and status.
   - Also:
-    - saved registers, filtered by batch and by the last 1 week or the last 1, 2 or 3 months;
-    - assigned students;
-    - the batch schedule, which is read-only because only the Super Admin changes class times (O6);
-    - grading results (O2).
+    - **Attendance Details:** saved registers, filtered by batch and by the last 1 week or the last 1, 2 or 3 months;
+    - **Students Information:** the students at the manager's centres;
+    - **Batch Information:** the weekly class times, read-only because only the Super Admin changes them (O6).
+  - No grading: the client removed it from this portal on 23 Dec (O2).
 - **Billing and payments:**
   - Fee structures with effective dates.
   - The monthly invoice run, penalties, freeze/unfreeze, waivers, discounts and scholarships.
-  - Online payment and offline payment (cash, bank transfer, offline UPI reference), refunds and reversals, receipts.
+  - Online payment and offline payment (cash, or UPI with its reference ID), refunds and reversals, receipts.
   - A daily check that Razorpay payments match the ledger.
 - **Admin portal:**
   - Dashboard: centre comparison, belt-wise counts, new joiners, collections, outstanding fees, frozen accounts, online/offline split, with a month filter.
@@ -238,14 +238,14 @@ Hypercare runs in weeks 15–16, and Phase 2 runs in weeks 15–20 (starting at 
 
 - Fee structures with effective dates; invoices and invoice items; a configurable penalty rules table.
 - The daily billing job, all of it idempotent:
-  - Creates monthly invoices on the 1st.
+  - Creates monthly invoices at 00:00 IST on the 1st; they're due by 23:59 IST on the 15th.
   - Marks invoices overdue after the 15th and applies the penalty slabs.
   - Freezes online payment at the threshold.
 - Online fee payment:
   - The server checks the account isn't frozen, then creates the Razorpay order for the selected invoices.
   - Verification and webhooks, then allocation to invoices.
   - Ledger entry, receipt and notification.
-- Offline payments recorded by the Super Admin (cash, bank transfer, offline UPI reference). Protection against cash and online settling the same invoice. Credit balances.
+- Offline payments recorded by the Super Admin (cash, or UPI with its reference ID; the client removed bank transfer and cheque on 23 Dec). The audit log records who entered each one. Protection against cash and online settling the same invoice. Credit balances.
 - Penalty waivers, discounts and scholarships, unfreeze, refunds (through Razorpay and offline) and reversals. Every one is recorded in the audit log.
 - Final receipt PDFs (layout, ₹ font, numbering), downloadable from both portals and sent by email.
 - **A billing simulator:** runs at least 4 months of synthetic students through the engine and compares the results with worked examples the client approved. The SRS §5 penalty table becomes an automated test.
@@ -268,7 +268,7 @@ Hypercare runs in weeks 15–16, and Phase 2 runs in weeks 15–20 (starting at 
 - Notifications:
   - WhatsApp templates are submitted to Meta in **week 6**, then the integration is built, with the parent's opt-in.
   - In-app notifications.
-  - The reminder schedule: 1st, 10th, 14th, 16th, plus a notice when an account freezes.
+  - The reminder schedule: 10th and 14th, plus a notice when an account freezes (F17).
   - Announcements and class cancellations.
 - **M4:** a Centre Manager marks a register on a phone; parents see dues, history, belts, events and attendance; approved WhatsApp templates are delivered from staging.
 - **Status (22 Dec):** the attendance register, saved registers, the correction window (O3) and the Super Admin's corrections are already built.
@@ -374,7 +374,7 @@ Each item shows the **working ASSUMPTION** we'll build to unless the client deci
 | F14 | Receipt numbering: calendar year or financial year (April–March)? | Calendar year, as in the SRS sample (HKS-RCP-2026-00125). Confirm with the school's accountant. |
 | F15 | Is the school GST-registered? | No: receipts are payment receipts, not tax invoices. If the school is registered, the receipt format changes. |
 | F16 | Can Centre Managers see any fee information? | No. Finance is Super Admin only (client clarification, 17 Dec 2026). A possible later option: a "dues pending / frozen" flag without amounts. |
-| F17 | Reminder schedule | Invoice on the 1st; reminders on the 10th and 14th; overdue notice on the 16th; a notice when an account freezes (SRS §8). |
+| F17 | Reminder schedule | Invoices are issued at 00:00 IST on the 1st and due by 23:59 IST on the 15th. Reminders go on the 10th and 14th, each by email and WhatsApp, plus a notice when an account freezes. On 23 Dec the client removed the message on the 1st and the overdue notice on the 16th; the late fee is still added on the 16th. |
 
 ### 7.2 Admissions and students: needed by week 2 (blocks Phase 1B design)
 
@@ -400,14 +400,14 @@ Each item shows the **working ASSUMPTION** we'll build to unless the client deci
 | L2 | The Super Admin signs in with email + password and no MFA at launch (decided 17 Dec), and that account controls all finances. | The client acknowledges this. MFA can be turned on later without rework. |
 | L3 | Centre Managers' access to medical details | They see conditions, allergies and emergency contacts for students at their own centres, for safety. Only the Super Admin sees uploaded documents. |
 | L4 | Can one Centre Manager run several centres? | Yes (the SRS allows assigned centres). |
-| L5 | At the client's request (22 Dec), Centre Managers sign in by choosing their centre from a list and typing the centre password. The list is public, so the password is the only secret, and it opens that centre's registers and students' medical details (L3). | The client acknowledges this. Each manager has their own password, which the Super Admin sets and can replace at any time. Managers at the same centre should get different passwords. Sign-in attempts are limited for each visitor. |
+| L5 | At the client's request (22 Dec), Centre Managers sign in by choosing their centre from a list and typing the centre password. The list is public, so the password is the only secret, and it opens that centre's registers and students' medical details (L3). | The client acknowledges this. Each manager has their own password, which the Super Admin sets and can replace at any time. Centre passwords are 6 to 20 characters, and any characters are allowed (client, 23 Dec). Managers at the same centre should get different passwords. Sign-in attempts are limited for each visitor. |
 
 ### 7.4 Training operations: needed by week 8 (blocks Phase 1D)
 
 | ID | Question | Working assumption |
 |---|---|---|
 | O1 | The actual belt sequence and Kyu/Dan ranks | The client supplies them; the sequence is configurable. The SRS sequence is only illustrative. |
-| O2 | Who promotes students, and does a promotion need approval? | The Centre Manager records the grading result and the promotion applies immediately. The Super Admin can reverse it. Eligibility is checked manually at launch. |
+| O2 | Who promotes students, and does a promotion need approval? | The Super Admin records grading results in the Admin portal; the client removed grading from the Attendance portal on 23 Dec. A promotion applies when it's recorded, and the Super Admin can reverse it. Eligibility is checked manually at launch. |
 | O3 | Correcting attendance after it's saved | The Centre Manager can edit it until the end of the next day (IST); after that only the Super Admin can. Every edit is audited. |
 | O4 | Class cancellation notices | A Centre Manager sends them for their own batches; the Super Admin can send them for any batch. |
 | O5 | Actual numbers of centres and students | Needed for sizing and dashboard design. The SRS figures (1,000 students, 10 centres) are only illustrative. |
@@ -437,7 +437,7 @@ Each item shows the **working ASSUMPTION** we'll build to unless the client deci
 | Twilio's Indian SMS registration is delayed | Parents can't log in on production | Started in week 1, with India requirements confirmed in Phase 0. Contingency: send OTPs over WhatsApp through Supabase's Send SMS hook. |
 | Existing data is incomplete or inconsistent | Wrong dues on day one | Template issued early, a validation report, two rehearsals, and the Super Admin confirms opening balances. |
 | A staff password is phished (no MFA) | Full access to finance and children's data | Strong password rules, rate limits, short sessions, an audit log, and alerts on unusual finance actions. MFA can be switched on. |
-| A centre password is guessed or shared (L5) | Someone opens that centre's registers and students' medical details | Sign-in attempts are limited for each visitor. Each manager has their own password, set by the Super Admin and replaceable at once. Deactivated managers can't sign in, and every register records who saved it. |
+| A centre password is guessed or shared (L5) | Someone opens that centre's registers and students' medical details | Sign-in attempts are limited for each visitor, which matters more because the client allows centre passwords as short as 6 characters. Each manager has their own password, set by the Super Admin and replaceable at once. Deactivated managers can't sign in, and every register records who saved it. |
 | Payment edge cases (duplicate callbacks, late webhooks, cash and online at once) | An invoice settled twice, or a missing receipt | Idempotency keys, row locks, a reconciliation job, and the M3 test matrix. |
 | Long jobs on Vercel functions | Billing or notification batches time out | Billing runs inside Postgres functions; notifications are sent in small batches. |
 | Storage files aren't in Supabase backups | Lost photos, documents or receipts | A separate nightly copy, with a restore test before launch. |
@@ -478,7 +478,7 @@ Each item shows the **working ASSUMPTION** we'll build to unless the client deci
 
 ---
 
-## 11. Changes in version 0.2 (22 December 2026)
+## 11. Changes in version 0.2 (22–23 December 2026)
 
 ### From the client's modification points (19 Dec)
 
@@ -517,6 +517,30 @@ Each item shows the **working ASSUMPTION** we'll build to unless the client deci
   - Saved registers filter by the last 1 week or the last 1, 2 or 3 months (§4).
 - **Super Admin profile:** name and mobile number, both required, plus a password change (§4).
 - **Public class timetable:** filters by centre, batch and day (§4).
+
+### From the client (23 Dec)
+
+- **Attendance portal menu renamed (§4):**
+  - Training day → Class Attendance.
+  - Saved registers → Attendance Details.
+  - Assigned students → Students Information.
+  - Batch schedule → Batch Information.
+- **Billing page (Admin portal):**
+  - Invoices are issued at 00:00 on the 1st and due by 23:59 on the 15th.
+  - The 1st (invoice issued) and 16th (overdue notice) messages are removed from the monthly cycle (F17).
+  - The 10th and 14th reminders both go by email and WhatsApp.
+  - The Adjustments and Refunds and reversals sections are hidden from the page. Their forms still open from an invoice.
+- **Collections (Admin portal):**
+  - The month filter takes several months at once, from January to December of the current year.
+  - The tiles read "Total collections" (was "Collected") and "Waiting for review" (was "Waiting for you").
+- **Offline payments (Admin portal):**
+  - Record offline payment: the methods are Cash and UPI only (Bank transfer and Cheque removed), and the Received by field is removed. Labels: "Student name" (was "Student and open invoices") and "UPI or bank reference ID" (was "UPI or bank reference"). Student name is a search box: type part of a name, student ID, centre or batch and choose from the list.
+  - Confirm offline payment: the cash check reads "Amount has been received" (was "The cash has been handed to the office").
+- **Overdue accounts (Admin portal):** the Send reminders button is removed. The 10th and 14th reminders still go out on schedule (F17).
+- **Reconciliation page removed** from the Admin portal menu. The daily check that Razorpay payments match the ledger still runs (§4); settlement and bank reconciliation reports stay in Phase 2.
+- **Fee structures (Admin portal):** the Grading column is removed. The grading fee is set on each examination.
+- **Centre passwords (§3, L5):** 6 to 20 characters, and anything is allowed: no upper- and lower-case letters or numbers are required. The hosted Supabase password policy changed to match (minimum 6, no required characters). The Super Admin's own password keeps the stronger rule.
+- **Grading removed from the Attendance portal:** the Record grading page is gone. The Super Admin now records grading results (O2).
 
 ### Other updates
 
