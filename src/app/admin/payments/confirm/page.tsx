@@ -45,7 +45,7 @@ async function Confirm({ searchParams }: { searchParams: PageProps<"/admin/payme
             {
               kind: "checkbox",
               name: "received",
-              label: payment.method === "Cash" ? "The cash has been handed to the office" : "The UPI credit appears in the bank statement",
+              label: payment.method === "Cash" ? "Amount has been received" : "The UPI credit appears in the bank statement",
               required: true,
             },
             { kind: "text", name: "bankRef", label: "Bank or UPI reference", required: payment.method !== "Cash" },

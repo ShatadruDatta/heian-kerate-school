@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { CheckCircle2 } from "lucide-react";
+import { SearchSelect, type SearchOption } from "@/components/dojo/search-select";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -22,6 +23,8 @@ export type DemoField =
       title?: string;
     })
   | (Base & { kind: "select"; options: Option[]; defaultValue?: string; placeholder?: string })
+  /** A select you can type into, for long lists. `emptyHint` says what to try when nothing matches. */
+  | (Base & { kind: "search"; options: SearchOption[]; defaultValue?: string; placeholder?: string; emptyHint?: string; invalidText?: string })
   | (Base & { kind: "textarea"; defaultValue?: string; placeholder?: string; rows?: number })
   | (Base & { kind: "checkbox"; defaultChecked?: boolean })
   | (Base & { kind: "radio"; options: Option[]; defaultValue?: string })
@@ -57,6 +60,23 @@ function FieldControl({ field, id, stored }: { field: Exclude<DemoField, { kind:
             </option>
           ))}
         </select>
+      );
+    case "search":
+      return (
+        <SearchSelect
+          id={id}
+          name={field.name}
+          label={field.label}
+          options={field.options}
+          defaultValue={stored ?? field.defaultValue}
+          placeholder={field.placeholder}
+          required={field.required}
+          disabled={field.disabled}
+          describedBy={hintId}
+          emptyHint={field.emptyHint}
+          invalidText={field.invalidText}
+          inputClassName={cn(control, "h-11")}
+        />
       );
     case "textarea":
       return (

@@ -24,13 +24,23 @@ async function RecordPayment({ searchParams }: { searchParams: PageProps<"/admin
           secondary={{ href: "/admin/collections", label: "Cancel" }}
           fields={[
             {
-              kind: "select",
+              kind: "search",
               name: "student",
-              label: "Student and open invoices",
+              label: "Student name",
               required: true,
               span: 2,
               defaultValue: ledger?.student.id,
-              options: open.map((l) => ({ value: l.student.id, label: `${l.student.name} (${l.student.code}) · ${formatINR(l.outstanding)} open` })),
+              placeholder: "Search by name, ID, centre or batch",
+              emptyHint: "Only students with unpaid invoices are listed.",
+              invalidText: "Choose a student from the list.",
+              options: open.map((l) => ({
+                value: l.student.id,
+                label: l.student.name,
+                detail: [l.student.code, [l.student.centre, l.student.batch].filter(Boolean).join(", "), `${formatINR(l.outstanding)} open`]
+                  .filter(Boolean)
+                  // A no-break space keeps each dot at the end of a line, not the start of the next.
+                  .join("\u00a0· "),
+              })),
             },
             { kind: "number", name: "amount", label: "Amount received", required: true, prefix: "₹", inputMode: "numeric", defaultValue: ledger ? String(ledger.outstanding) : undefined },
             { kind: "date", name: "received", label: "Received on", required: true, defaultValue: today },
@@ -42,13 +52,10 @@ async function RecordPayment({ searchParams }: { searchParams: PageProps<"/admin
               defaultValue: "cash",
               options: [
                 { value: "cash", label: "Cash" },
-                { value: "upi", label: "UPI to the school account" },
-                { value: "bank", label: "Bank transfer" },
-                { value: "cheque", label: "Cheque" },
+                { value: "upi", label: "UPI" },
               ],
             },
-            { kind: "text", name: "reference", label: "UPI or bank reference", hint: "Needed for UPI and bank transfers." },
-            { kind: "text", name: "receivedBy", label: "Received by", required: true, placeholder: "For example, S. Sen at Dum Dum" },
+            { kind: "text", name: "reference", label: "UPI or bank reference ID", hint: "Needed for UPI payments." },
             { kind: "textarea", name: "note", label: "Note", rows: 2 },
           ]}
           success={{
