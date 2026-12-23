@@ -10,7 +10,7 @@ import { listAssignedStudents } from "@/lib/data/manager";
 import { ageOn } from "@/lib/dates";
 import { formatPhone, percent } from "@/lib/format";
 
-export const metadata: Metadata = { title: "Assigned students" };
+export const metadata: Metadata = { title: "Students Information" };
 
 async function Students({ searchParams }: { searchParams: PageProps<"/manager/students">["searchParams"] }) {
   const query = await searchParams;
@@ -101,7 +101,7 @@ async function Students({ searchParams }: { searchParams: PageProps<"/manager/st
 export default function StudentsPage({ searchParams }: PageProps<"/manager/students">) {
   return (
     <>
-      <PageHead eyebrow="Attendance portal" title="Assigned students" sub="Students enrolled at your centres. Attendance covers the last four weeks." />
+      <PageHead eyebrow="Attendance portal" title="Students Information" sub="Students enrolled at your centres. Attendance covers the last four weeks." />
       <Suspense fallback={<PageSkeleton tiles={3} rows={8} />}>
         <Students searchParams={searchParams} />
       </Suspense>

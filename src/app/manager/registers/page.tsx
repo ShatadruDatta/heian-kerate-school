@@ -12,7 +12,7 @@ import { LOOKBACK_PERIODS, lookbackRange } from "@/lib/date-range";
 import { dateLabel, dayLabel, timestampLabel } from "@/lib/dates";
 import { formatTimeRange, percent } from "@/lib/format";
 
-export const metadata: Metadata = { title: "Saved registers" };
+export const metadata: Metadata = { title: "Attendance Details" };
 
 async function Registers({ searchParams }: { searchParams: PageProps<"/manager/registers">["searchParams"] }) {
   const query = await searchParams;
@@ -74,7 +74,7 @@ async function Registers({ searchParams }: { searchParams: PageProps<"/manager/r
 export default function RegistersPage({ searchParams }: PageProps<"/manager/registers">) {
   return (
     <>
-      <PageHead eyebrow="Attendance portal" title="Saved registers" sub="Registers saved at your centres. Choose a longer period to see older ones." />
+      <PageHead eyebrow="Attendance portal" title="Attendance Details" sub="Registers saved at your centres. Choose a longer period to see older ones." />
       <Suspense fallback={<PageSkeleton tiles={0} rows={8} />}>
         <Registers searchParams={searchParams} />
       </Suspense>

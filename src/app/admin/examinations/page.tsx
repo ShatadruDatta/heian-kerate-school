@@ -30,7 +30,7 @@ export default function ExaminationsPage() {
       <PageHead
         eyebrow="Super Admin"
         title="Examinations"
-        sub="Belt gradings, twice a year. Centre Managers record results on the day; you approve them."
+        sub="Belt gradings, twice a year. You record each student’s result here after the grading."
         actions={<ButtonLink href="/admin/examinations/new">Set up examination</ButtonLink>}
         sample
       />

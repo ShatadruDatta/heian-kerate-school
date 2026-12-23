@@ -31,7 +31,7 @@ async function Register({ params, searchParams }: Pick<Props, "params" | "search
         eyebrow="Attendance portal"
         title="Mark attendance"
         sub={`${batch.centre.name} · ${dayLabel(date)} · ${formatTimeRange(slot.start, slot.end)}`}
-        back={{ href: "/manager", label: "Training day" }}
+        back={{ href: "/manager", label: "Class Attendance" }}
       />
       <div className="mb-3 flex items-baseline justify-between gap-3">
         <h2 className="type-display text-2xl">{batch.name}</h2>

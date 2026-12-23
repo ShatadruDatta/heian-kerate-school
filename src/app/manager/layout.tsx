@@ -12,20 +12,18 @@ export const metadata: Metadata = {
 const NAV: NavGroup[] = [
   {
     items: [
-      { href: "/manager", label: "Training day", exact: true },
-      { href: "/manager/registers", label: "Saved registers" },
-      { href: "/manager/students", label: "Assigned students" },
-      { href: "/manager/schedule", label: "Batch schedule" },
-      { href: "/manager/grading", label: "Record grading" },
+      { href: "/manager", label: "Class Attendance", exact: true },
+      { href: "/manager/registers", label: "Attendance Details" },
+      { href: "/manager/students", label: "Students Information" },
+      { href: "/manager/schedule", label: "Batch Information" },
     ],
   },
 ];
 
 const TABS: TabItem[] = [
-  { href: "/manager", label: "Today", icon: "register", exact: true },
+  { href: "/manager", label: "Attendance", icon: "register", exact: true },
   { href: "/manager/students", label: "Students", icon: "students" },
-  { href: "/manager/schedule", label: "Schedule", icon: "schedule" },
-  { href: "/manager/grading", label: "Grading", icon: "grading" },
+  { href: "/manager/schedule", label: "Batches", icon: "schedule" },
 ];
 
 async function ManagerIdentity() {

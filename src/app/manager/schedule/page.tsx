@@ -8,7 +8,7 @@ import { addDays, dayLabel } from "@/lib/dates";
 import { formatTimeRange, summarizeSchedule } from "@/lib/format";
 import { occurrencesOn } from "@/lib/schedule";
 
-export const metadata: Metadata = { title: "Batch schedule" };
+export const metadata: Metadata = { title: "Batch Information" };
 
 async function Schedule() {
   const { batches, counts, today, centres } = await getSchedule();
@@ -23,7 +23,7 @@ async function Schedule() {
 
   return (
     <>
-      <PageHead eyebrow="Attendance portal" title="Batch schedule" sub="Weekly class times at your centres. To change a class time, ask the school office." />
+      <PageHead eyebrow="Attendance portal" title="Batch Information" sub="Weekly class times at your centres. To change a class time, ask the school office." />
       <ul className="grid gap-3.5 md:grid-cols-2 xl:grid-cols-3">
         {batches.map((b) => {
           const enrolled = counts.get(b.id) ?? 0;

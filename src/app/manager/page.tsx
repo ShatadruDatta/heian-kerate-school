@@ -10,7 +10,7 @@ import { dayLabel, longDayLabel } from "@/lib/dates";
 import { formatTimeRange } from "@/lib/format";
 import { upcomingOccurrences } from "@/lib/schedule";
 
-export const metadata: Metadata = { title: "Training day" };
+export const metadata: Metadata = { title: "Class Attendance" };
 
 const registerHref = (c: ClassOnDay) => `/manager/register/${c.batch.id}?date=${c.date}&start=${c.start}`;
 
@@ -67,7 +67,7 @@ async function TrainingDay() {
     <>
       <PageHead
         eyebrow="Attendance portal"
-        title="Training day"
+        title="Class Attendance"
         sub={`${centres.map((c) => c.name).join(" and ") || "No centre assigned"} · ${longDayLabel(today)}`}
       />
 
@@ -128,7 +128,7 @@ async function TrainingDay() {
       ) : null}
 
       <p className="mt-6 text-sm text-warm">
-        Older registers are under <Link href="/manager/registers" className="font-semibold text-vermilion hover:underline">Saved registers</Link>.
+        Older registers are under <Link href="/manager/registers" className="font-semibold text-vermilion hover:underline">Attendance Details</Link>.
         Only the Super Admin can correct them.
       </p>
     </>

@@ -26,7 +26,7 @@ async function SavedRegister({ params, searchParams }: Pick<Props, "params" | "s
         eyebrow="Attendance portal"
         title="Saved register"
         sub={`${batch.name} · ${batch.centre.name} · ${dayLabel(session.session_date)}`}
-        back={{ href: "/manager/registers", label: "Saved registers" }}
+        back={{ href: "/manager/registers", label: "Attendance Details" }}
         actions={
           editable ? (
             <ButtonLink href={`/manager/register/${batch.id}?date=${session.session_date}&start=${start}`} variant="outline">
