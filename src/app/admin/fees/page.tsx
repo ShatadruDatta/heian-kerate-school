@@ -26,7 +26,6 @@ async function Fees() {
             { header: "Batch", cell: (r) => r.batch },
             { header: "Monthly", cell: (r) => formatINR(r.monthly), align: "right" },
             { header: "Admission", cell: (r) => formatINR(r.admission), align: "right", hide: "sm" },
-            { header: "Grading", cell: (r) => formatINR(r.grading), align: "right", hide: "md" },
             { header: "From", cell: (r) => dateLabel(r.effectiveFrom), hide: "lg" },
           ]}
         />

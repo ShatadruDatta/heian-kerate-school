@@ -39,7 +39,6 @@ const NAV: NavGroup[] = [
       { href: "/admin/overdue", label: "Overdue accounts" },
       { href: "/admin/fees", label: "Fee structures" },
       { href: "/admin/billing", label: "Billing and penalties" },
-      { href: "/admin/reconciliation", label: "Reconciliation" },
       { href: "/admin/receipts", label: "Receipts" },
     ],
   },
