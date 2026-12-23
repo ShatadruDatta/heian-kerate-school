@@ -1,4 +1,8 @@
-/** Staff password rules, mirroring supabase/config.jsonc: at least 12 characters, upper- and lower-case letters and a digit. */
+/**
+ * The Super Admin's own password (profile, reset and invitation pages): at least 12 characters with
+ * upper- and lower-case letters and a digit. The app checks this; Supabase itself only asks for 6
+ * characters (supabase/config.jsonc), so that centre passwords can be short.
+ */
 export const PASSWORD_RULE = "At least 12 characters, with upper- and lower-case letters and a number.";
 
 /** Supabase Auth hashes with bcrypt, which reads at most 72 bytes. */
@@ -11,6 +15,19 @@ export function passwordProblem(password: string): string | null {
   if (!/[a-z]/.test(password) || !/[A-Z]/.test(password) || !/\d/.test(password)) {
     return "Include an upper-case letter, a lower-case letter and a number.";
   }
+  return null;
+}
+
+/** Centre passwords, which the Super Admin sets for Centre Managers: 6 to 20 characters of any kind (client, 23 Dec 2026). */
+export const CENTRE_PASSWORD_MIN = 6;
+export const CENTRE_PASSWORD_MAX = 20;
+export const CENTRE_PASSWORD_RULE = "6 to 20 characters. Any letters, numbers or symbols.";
+
+/** What's wrong with a centre password, or null if it's fine. Counts characters as Supabase does, so an emoji is one. */
+export function centrePasswordProblem(password: string): string | null {
+  const length = [...password].length;
+  if (length < CENTRE_PASSWORD_MIN) return `Use at least ${CENTRE_PASSWORD_MIN} characters.`;
+  if (length > CENTRE_PASSWORD_MAX) return `Use ${CENTRE_PASSWORD_MAX} characters or fewer.`;
   return null;
 }
 
@@ -29,6 +46,7 @@ function randomIndex(size: number): number {
 /**
  * A new password for the Super Admin to hand to a Centre Manager, such as "h7Kp-x3Qm-2Wc9-vT4n":
  * 16 random characters (about 92 bits) in groups of four, so it can be read out or typed on a phone.
+ * With the dashes it's 19 characters, inside the centre password limit of 20.
  */
 export function generatePassword(): string {
   for (;;) {

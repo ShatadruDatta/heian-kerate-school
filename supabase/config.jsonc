@@ -215,10 +215,13 @@
     // Allow/disallow testing manual linking of accounts
     "enable_manual_linking": false,
     // Passwords shorter than this value will be rejected as weak. Minimum 6, recommended 8 or more.
-    "minimum_password_length": 12,
+    // HEIAN: 6, because the client chose 6 to 20 characters of any kind for centre passwords (23 Dec 2026).
+    // The app still asks the Super Admin for 12+ with mixed case and a digit (src/lib/password.ts).
+    "minimum_password_length": 6,
     // Passwords that do not meet the following requirements will be rejected as weak. Supported values
     // are: `letters_digits`, `lower_upper_letters_digits`, `lower_upper_letters_digits_symbols`
-    "password_requirements": "lower_upper_letters_digits",
+    // HEIAN: none (empty), for the same reason.
+    "password_requirements": "",
 
     // Configure passkey sign-ins.
     // "passkey": {

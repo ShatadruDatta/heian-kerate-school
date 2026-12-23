@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { GALLERY_ALBUMS, GALLERY_PATH_PATTERN, galleryFileProblem, isGalleryContentType, type GalleryAlbum } from "@/lib/gallery";
-import { passwordProblem } from "@/lib/password";
+import { centrePasswordProblem } from "@/lib/password";
 import { email, indianMobile, optionalEmail, optionalMobile, optionalText, recordStatus, uuid } from "@/lib/validation/common";
 
 export const centreSchema = z.object({
@@ -94,7 +94,7 @@ export type UpdateManagerInput = z.input<typeof updateManagerSchema>;
 /** A new sign-in password the Super Admin sets for a Centre Manager. */
 export const setManagerPasswordSchema = z.object({
   password: z.string().superRefine((value, ctx) => {
-    const problem = passwordProblem(value);
+    const problem = centrePasswordProblem(value);
     if (problem) ctx.addIssue({ code: "custom", message: problem });
   }),
 });

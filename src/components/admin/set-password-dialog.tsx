@@ -7,7 +7,7 @@ import { useJsonSubmit } from "@/components/form/use-json-submit";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogClose, DialogContent, DialogDescription, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
-import { generatePassword, PASSWORD_RULE, passwordProblem } from "@/lib/password";
+import { CENTRE_PASSWORD_RULE, centrePasswordProblem, generatePassword } from "@/lib/password";
 
 type Manager = { id: string; name: string; email: string | null };
 
@@ -53,7 +53,7 @@ function SetPasswordBody({ manager, onSaved }: { manager: Manager; onSaved: () =
 
   async function onSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const found = passwordProblem(password);
+    const found = centrePasswordProblem(password);
     setProblem(found);
     if (found) return;
     const result = await submit(`/api/admin/managers/${manager.id}/password`, "POST", { password });
@@ -129,7 +129,7 @@ function SetPasswordBody({ manager, onSaved }: { manager: Manager; onSaved: () =
           autoCapitalize="none"
           autoCorrect="off"
           spellCheck={false}
-          hint={PASSWORD_RULE}
+          hint={CENTRE_PASSWORD_RULE}
           error={problem ? [problem] : fieldErrors.password}
           className="[&_input]:text-lg [&_input]:font-semibold [&_input]:tracking-wide"
         />

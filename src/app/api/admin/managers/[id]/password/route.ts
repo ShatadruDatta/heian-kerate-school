@@ -1,6 +1,6 @@
 import { guardAdminMutation } from "@/lib/auth/api";
 import { jsonError, readJson } from "@/lib/http";
-import { PASSWORD_RULE } from "@/lib/password";
+import { CENTRE_PASSWORD_RULE } from "@/lib/password";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { setManagerPasswordSchema } from "@/lib/validation/admin";
 import { uuid } from "@/lib/validation/common";
@@ -40,7 +40,7 @@ export async function POST(request: Request, ctx: RouteContext<"/api/admin/manag
   const { error } = await admin.auth.admin.updateUserById(userId, { password: body.data.password, email_confirm: true });
   if (error) {
     if (error.code === "weak_password") {
-      return jsonError(422, "Check the highlighted fields.", { password: [`Choose a stronger password. ${PASSWORD_RULE}`] });
+      return jsonError(422, "Check the highlighted fields.", { password: [`Supabase refused this password. ${CENTRE_PASSWORD_RULE}`] });
     }
     console.error("Setting a manager password failed", { code: error.code, status: error.status });
     return jsonError(502, "The password couldn't be set. Try again.");
