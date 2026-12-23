@@ -109,8 +109,16 @@ test("the profile page and its save are only for a signed-in Super Admin", async
 
 test("the gallery is in the main menu after Events", async ({ page, isMobile }) => {
   await page.goto("/");
-  if (isMobile) await page.getByRole("button", { name: "Menu" }).click();
+  if (isMobile) {
+    // A tap before the page has hydrated does nothing, so tap until the menu is open.
+    const sheet = page.getByRole("dialog");
+    await expect(async () => {
+      if (!(await sheet.isVisible())) await page.getByRole("button", { name: "Menu" }).click();
+      await expect(sheet).toBeVisible({ timeout: 1000 });
+    }).toPass();
+  }
   const menu = page.getByRole("navigation", { name: "Main" }).filter({ visible: true });
+  await expect(menu.getByRole("link", { name: "Gallery" })).toBeVisible();
   const labels = await menu.getByRole("link").allInnerTexts();
   expect(labels.indexOf("Gallery")).toBe(labels.indexOf("Events") + 1);
   await menu.getByRole("link", { name: "Gallery" }).click();
